@@ -1,0 +1,601 @@
+
+/* =========================================
+   FLEURÉ - CUSTOMER DASHBOARD
+   Elegant Cream, Sage & Botanical Theme
+========================================= */
+
+.customer-dashboard {
+  --cd-bg: #f7f5ed;
+  --cd-white: #fffefa;
+  --cd-green: #253f35;
+  --cd-green-light: #e9eee6;
+  --cd-gold: #b99a69;
+  --cd-text: #263b32;
+  --cd-muted: #858b80;
+
+  min-height: 100vh;
+  display: flex;
+  background: var(--cd-bg);
+  color: var(--cd-text);
+  font-family: "Segoe UI", sans-serif;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.customer-sidebar {
+  width: 260px;
+  min-width: 260px;
+  min-height: 100vh;
+  background: var(--cd-green);
+  color: #fff;
+  padding: 35px 20px 25px;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+.customer-logo {
+  text-align: center;
+  padding-bottom: 42px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+.customer-logo h2 {
+  font-family: Georgia, serif;
+  font-size: 34px;
+  font-weight: 400;
+  letter-spacing: 6px;
+  margin: 0;
+  color: #f5eee0;
+}
+
+.customer-logo span {
+  display: block;
+  margin-top: 8px;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #d0c4aa;
+}
+
+.customer-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 40px;
+}
+
+.customer-sidebar nav button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 17px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #d7ded5;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.customer-sidebar nav button:hover {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  transform: translateX(4px);
+}
+
+.customer-sidebar nav button.active {
+  background: #f3eee2;
+  color: var(--cd-green);
+  font-weight: 600;
+}
+
+.customer-sidebar nav button svg {
+  flex-shrink: 0;
+}
+
+.customer-logout {
+  margin-top: auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 17px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 9px;
+  color: #f0d5cb;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.25s ease;
+}
+
+.customer-logout:hover {
+  background: #a34e45;
+  color: white;
+  border-color: #a34e45;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.customer-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 260px;
+}
+
+/* =========================================
+   TOP NAVIGATION
+========================================= */
+
+.customer-topbar {
+  height: 85px;
+  padding: 0 55px;
+  background: var(--cd-white);
+  border-bottom: 1px solid #e9e6dc;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 18px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.customer-topbar > div:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--cd-muted);
+}
+
+.customer-topbar strong {
+  font-size: 13px;
+  color: var(--cd-green);
+  font-weight: 600;
+}
+
+.customer-avatar {
+  width: 43px;
+  height: 43px;
+  background: var(--cd-green);
+  color: #fff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: Georgia, serif;
+  font-size: 19px;
+}
+
+.customer-menu-button {
+  display: none;
+  border: none;
+  background: transparent;
+  color: var(--cd-green);
+  cursor: pointer;
+}
+
+/* =========================================
+   CONTENT AREA
+========================================= */
+
+.customer-content {
+  max-width: 1250px;
+  margin: auto;
+  padding: 55px;
+}
+
+.customer-eyebrow {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--cd-gold);
+  font-weight: 700;
+}
+
+.customer-content > h1 {
+  font-family: Georgia, serif;
+  font-size: 42px;
+  font-weight: 400;
+  color: var(--cd-green);
+  margin: 12px 0 35px;
+}
+
+/* =========================================
+   WELCOME BANNER
+========================================= */
+
+.customer-welcome {
+  min-height: 265px;
+  padding: 45px 50px;
+  border-radius: 15px;
+  background: linear-gradient(120deg, #29483a, #456650);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 12px 35px rgba(37,63,53,0.12);
+}
+
+.customer-welcome::after {
+  content: "";
+  position: absolute;
+  width: 270px;
+  height: 270px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 50%;
+  right: 40px;
+  top: 30px;
+}
+
+.customer-welcome > div {
+  position: relative;
+  z-index: 2;
+}
+
+.customer-welcome span {
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  color: #dfcba3;
+  font-weight: 600;
+}
+
+.customer-welcome h2 {
+  font-family: Georgia, serif;
+  font-size: 31px;
+  font-weight: 400;
+  margin: 17px 0 10px;
+  color: #fff;
+}
+
+.customer-welcome p {
+  font-size: 14px;
+  color: #dce4da;
+  margin-bottom: 25px;
+}
+
+.customer-welcome button {
+  padding: 13px 20px;
+  border: none;
+  border-radius: 5px;
+  background: #eee5d2;
+  color: var(--cd-green);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.customer-welcome button:hover {
+  background: white;
+  transform: translateY(-3px);
+}
+
+.customer-welcome > svg {
+  position: relative;
+  z-index: 2;
+  color: #e5d3ae;
+  opacity: 0.8;
+  margin-right: 35px;
+  stroke-width: 1;
+}
+
+/* =========================================
+   STAT CARDS
+========================================= */
+
+.customer-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 30px;
+}
+
+.customer-stat-card {
+  background: var(--cd-white);
+  border: 1px solid #ebe8de;
+  border-radius: 12px;
+  padding: 28px 25px;
+  min-height: 155px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.customer-stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(37,63,53,0.08);
+  border-color: #c9b58e;
+}
+
+.customer-stat-card svg {
+  color: var(--cd-gold);
+  stroke-width: 1.6;
+}
+
+.customer-stat-card h3 {
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: 400;
+  margin: 17px 0 7px;
+  color: var(--cd-green);
+}
+
+.customer-stat-card p {
+  font-size: 12px;
+  color: var(--cd-muted);
+  margin: 0;
+}
+
+/* =========================================
+   ORDERS AND WISHLIST PLACEHOLDER
+========================================= */
+
+.customer-placeholder {
+  min-height: 350px;
+  background: var(--cd-white);
+  border: 1px solid #ebe8de;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.customer-placeholder > svg {
+  color: var(--cd-gold);
+  stroke-width: 1.4;
+  margin-bottom: 20px;
+}
+
+.customer-placeholder h2 {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--cd-green);
+}
+
+.customer-placeholder p {
+  font-size: 13px;
+  color: var(--cd-muted);
+  margin-bottom: 25px;
+}
+
+.customer-placeholder button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 22px;
+  background: var(--cd-green);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.customer-placeholder button:hover {
+  background: #496a53;
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   PROFILE
+========================================= */
+
+.customer-profile {
+  max-width: 650px;
+  padding: 35px;
+  background: var(--cd-white);
+  border: 1px solid #ebe8de;
+  border-radius: 14px;
+}
+
+.profile-avatar {
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background: var(--cd-green);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  margin-bottom: 22px;
+}
+
+.customer-profile h2 {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: 400;
+  color: var(--cd-green);
+  margin-bottom: 25px;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 17px 0;
+  border-bottom: 1px solid #ece9e0;
+}
+
+.profile-field:last-child {
+  border-bottom: none;
+}
+
+.profile-field span {
+  font-size: 11px;
+  color: var(--cd-muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.profile-field strong {
+  font-size: 14px;
+  color: var(--cd-green);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   RESPONSIVE TABLET
+========================================= */
+
+@media (max-width: 1000px) {
+  .customer-content {
+    padding: 40px 30px;
+  }
+
+  .customer-topbar {
+    padding: 0 30px;
+  }
+
+  .customer-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .customer-welcome {
+    padding: 35px;
+  }
+
+  .customer-welcome h2 {
+    font-size: 27px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+  .customer-sidebar {
+    transform: translateX(-100%);
+    width: 270px;
+    min-width: 270px;
+  }
+
+  .customer-sidebar.open {
+    transform: translateX(0);
+    box-shadow: 10px 0 35px rgba(0,0,0,0.18);
+  }
+
+  .customer-main {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .customer-topbar {
+    height: 70px;
+    padding: 0 18px;
+    justify-content: space-between;
+  }
+
+  .customer-menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+  }
+
+  .customer-topbar > div:nth-child(2) {
+    flex: 1;
+    margin-left: 8px;
+  }
+
+  .customer-avatar {
+    width: 38px;
+    height: 38px;
+  }
+
+  .customer-content {
+    padding: 32px 18px;
+  }
+
+  .customer-content > h1 {
+    font-size: 34px;
+    margin-bottom: 25px;
+  }
+
+  .customer-welcome {
+    min-height: 260px;
+    padding: 30px 23px;
+  }
+
+  .customer-welcome h2 {
+    font-size: 25px;
+    line-height: 1.3;
+  }
+
+  .customer-welcome p {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .customer-welcome > svg {
+    display: none;
+  }
+
+  .customer-welcome::after {
+    right: -120px;
+  }
+
+  .customer-stat-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .customer-stat-card {
+    min-height: auto;
+    padding: 23px;
+  }
+
+  .customer-profile {
+    padding: 25px 20px;
+  }
+
+  .customer-placeholder {
+    min-height: 320px;
+    padding: 25px 18px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+  .customer-content {
+    padding: 25px 13px;
+  }
+
+  .customer-welcome {
+    padding: 25px 18px;
+  }
+
+  .customer-welcome h2 {
+    font-size: 22px;
+  }
+
+  .customer-topbar strong {
+    font-size: 11px;
+  }
+}
