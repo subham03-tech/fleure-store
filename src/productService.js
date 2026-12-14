@@ -25,21 +25,48 @@ export async function getProducts() {
   }));
 }
 
-// ADD PRODUCT
-export async function addProduct(productData) {
-  const product = {
+// PREPARE PRODUCT DATA
+function prepareProductData(productData) {
+  const images = [
+    productData.image,
+    ...(Array.isArray(productData.images) ? productData.images : [])
+  ]
+    .filter(Boolean)
+    .map((url) => String(url).trim())
+    .filter(Boolean);
+
+  // Remove duplicate image URLs
+  const uniqueImages = [...new Set(images)];
+
+  return {
     name: productData.name,
     category: productData.category,
     flowerType: productData.flowerType,
     description: productData.description,
+
     price: Number(productData.price),
+
     oldPrice: productData.oldPrice
       ? Number(productData.oldPrice)
       : null,
+
     colors: productData.colors || [],
     sizes: productData.sizes || [],
-    image: productData.image || "",
-    inStock: productData.inStock,
+
+    // Main image
+    image: uniqueImages[0] || "",
+
+    // All product images
+    images: uniqueImages,
+
+    inStock: productData.inStock ?? true
+  };
+}
+
+// ADD PRODUCT
+export async function addProduct(productData) {
+  const product = {
+    ...prepareProductData(productData),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
   };
@@ -55,18 +82,7 @@ export async function addProduct(productData) {
 // UPDATE PRODUCT
 export async function updateProduct(id, productData) {
   const updatedData = {
-    name: productData.name,
-    category: productData.category,
-    flowerType: productData.flowerType,
-    description: productData.description,
-    price: Number(productData.price),
-    oldPrice: productData.oldPrice
-      ? Number(productData.oldPrice)
-      : null,
-    colors: productData.colors || [],
-    sizes: productData.sizes || [],
-    image: productData.image || "",
-    inStock: productData.inStock,
+    ...prepareProductData(productData),
     updatedAt: serverTimestamp()
   };
 
@@ -102,7 +118,7 @@ export async function seedDemoProducts(defaultProducts) {
       delete productData.id;
 
       await addDoc(productsCollection, {
-        ...productData,
+        ...prepareProductData(productData),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
