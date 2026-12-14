@@ -5463,3 +5463,181 @@ button:hover {
     height: 190px;
   }
 }
+
+/* FINAL MOBILE CART + ADD-TO-BAG POLISH */
+@media (max-width: 700px) {
+  /* Keep the logo clean and remove the square outline around the cart. */
+  .cart-button {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: var(--green) !important;
+    padding: 5px !important;
+    min-width: 38px;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border-radius: 50%;
+  }
+
+  .cart-button:hover,
+  .cart-button:focus,
+  .cart-button:active {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: var(--green) !important;
+    transform: none;
+  }
+
+  .cart-button > svg {
+    width: 23px;
+    height: 23px;
+    flex: 0 0 auto;
+    stroke-width: 1.8;
+  }
+
+  .cart-button > span:not(.cart-count) {
+    display: none !important;
+  }
+
+  .cart-button .cart-count {
+    min-width: 17px;
+    width: 17px;
+    height: 17px;
+    padding: 0;
+    margin-left: -7px;
+    margin-top: -16px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    background: var(--terracotta);
+    color: #fff;
+    font-size: 9px;
+    line-height: 1;
+    font-weight: 600;
+  }
+
+  /* Make Add to bag visible and easy to tap on phones. */
+  .product-image .quick-add,
+  .quick-add {
+    left: 9px;
+    right: 9px;
+    bottom: 9px;
+    min-height: 40px;
+    padding: 10px 8px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--green);
+    color: var(--cream);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    opacity: 1 !important;
+    visibility: visible;
+    transform: none !important;
+    box-shadow: 0 3px 10px rgba(40, 55, 45, .14);
+  }
+
+  .product-image .quick-add:active,
+  .quick-add:active {
+    background: var(--terracotta);
+  }
+
+  .product-image .quick-add:disabled,
+  .quick-add:disabled {
+    background: #aaa69c;
+    color: #fff;
+    box-shadow: none;
+  }
+}
+
+/* =====================================
+   FLEURÉ MOBILE PRODUCT BUTTON FIX
+===================================== */
+
+@media (max-width: 700px) {
+  .product-image {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-image .quick-view-trigger {
+    top: 10px;
+    left: 10px;
+    bottom: auto;
+    z-index: 5;
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .product-image .wishlist-button {
+    top: 10px;
+    right: 10px;
+    z-index: 6;
+  }
+
+  .product-image .quick-add {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: calc(100% - 20px);
+    min-height: 44px;
+    padding: 10px;
+    background: var(--green);
+    color: var(--cream);
+    border: none;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    z-index: 7;
+  }
+
+  .product-image .quick-add:disabled {
+    background: #aaa69c;
+    color: white;
+  }
+}
+
+/* =====================================
+   HERO FLOWER SHOWER FIX
+===================================== */
+
+@media (max-width: 700px) {
+  .hero {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .petal-layer {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .falling-petal {
+    display: block !important;
+    animation: heroPetalFall 9s linear infinite !important;
+    will-change: transform, opacity;
+  }
+}
+
