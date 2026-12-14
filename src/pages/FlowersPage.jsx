@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import {
   Search, Heart, ShoppingBag, SlidersHorizontal,
   ArrowUpDown, Flower2, X
@@ -14,6 +14,52 @@ const flowerCategories = [
 const flowerColors = [
   "All", "Pink", "Red", "White", "Purple", "Yellow", "Orange"
 ];
+
+// Individual product image slideshow
+function ProductHoverSlideshow({ product }) {
+  const [isHovered, setIsHovered] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  // Supports multiple images and the existing single image field
+  const images = [
+    ...(Array.isArray(product.images) ? product.images : []),
+    product.image
+  ].filter((image, index, array) =>
+    typeof image === "string" &&
+    image.trim() !== "" &&
+    array.indexOf(image) === index
+  );
+
+  useEffect(() => {
+    if (!isHovered || images.length < 2) return;
+
+    const slideshow = setInterval(() => {
+      setCurrentIndex((previous) =>
+        (previous + 1) % images.length
+      );
+    }, 1200);
+
+    return () => clearInterval(slideshow);
+  }, [isHovered, images.length]);
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    setCurrentIndex(0);
+  };
+
+  return (
+    <img
+      src={images[currentIndex] || ""}
+      alt={product.name}
+      className="flowers-product-slide-image"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={handleMouseLeave}
+      onError={(e) => {
+        e.currentTarget.style.visibility = "hidden";
+      }}
+    />
+  );
+}
 
 export default function FlowersPage({
   products,
@@ -196,13 +242,16 @@ export default function FlowersPage({
           ) : productError ? (
             <p className="flowers-message">{productError}</p>
           ) : filteredProducts.length === 0 ? (
-            <p className="flowers-message">No flowers found. Try changing your filters.</p>
+            <p className="flowers-message">
+              No flowers found. Try changing your filters.
+            </p>
           ) : (
             <div className="flowers-product-grid">
               {filteredProducts.map((product) => (
                 <article className="flowers-product-card" key={product.id}>
                   <div className="flowers-product-image">
-                    <img src={product.image} alt={product.name} />
+
+                    <ProductHoverSlideshow product={product} />
 
                     <button
                       className="flowers-wishlist"

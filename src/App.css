@@ -5464,7 +5464,6 @@ button:hover {
   }
 }
 
-/* FINAL MOBILE CART + ADD-TO-BAG POLISH */
 @media (max-width: 700px) {
   /* Keep the logo clean and remove the square outline around the cart. */
   .cart-button {
@@ -5638,6 +5637,32 @@ button:hover {
     display: block !important;
     animation: heroPetalFall 9s linear infinite !important;
     will-change: transform, opacity;
+  }
+}
+
+/* Individual product hover slideshow */
+
+.flowers-product-image {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.flowers-product-slide-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.35s ease;
+}
+
+.flowers-product-card:hover .flowers-product-slide-image {
+  transform: scale(1.02);
+}
+
+@media (hover: none) {
+  .flowers-product-slide-image {
+    transform: none !important;
   }
 }
 

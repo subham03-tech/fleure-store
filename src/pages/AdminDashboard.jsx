@@ -48,6 +48,8 @@ export default function AdminDashboard({ user, onLogout }) {
     colors: "",
     sizes: "Small, Medium, Large",
     image: "",
+    image2: "",
+    image3: "",
     inStock: true
   };
 
@@ -137,7 +139,9 @@ useEffect(() => {
       oldPrice: product.oldPrice ?? "",
       colors: (product.colors || []).join(", "),
       sizes: (product.sizes || []).join(", "),
-      image: product.image || "",
+      image: product.image || product.images?.[0] || "",
+      image2: product.images?.[1] || "",
+      image3: product.images?.[2] || "",
       inStock: product.inStock ?? true
     });
 
@@ -176,6 +180,9 @@ useEffect(() => {
       name: formData.name.trim(),
       description: formData.description.trim(),
       image: formData.image.trim(),
+      images: [formData.image, formData.image2, formData.image3]
+        .map((url) => url.trim())
+        .filter(Boolean),
       price: Number(formData.price),
       oldPrice: formData.oldPrice
         ? Number(formData.oldPrice)
@@ -189,6 +196,10 @@ useEffect(() => {
         .map((item) => item.trim())
         .filter(Boolean)
     };
+
+    // These are form-only fields; Firestore stores the gallery in images[].
+    delete productData.image2;
+    delete productData.image3;
 
     try {
       setSaving(true);
@@ -753,9 +764,9 @@ useEffect(() => {
 
                       <div className="admin-product-image">
 
-                        {product.image ? (
+                        {(product.images?.[0] || product.image) ? (
                           <img
-                            src={product.image}
+                            src={product.images?.[0] || product.image}
                             alt={product.name}
                           />
                         ) : (
@@ -991,29 +1002,56 @@ useEffect(() => {
                 </div>
 
                 <div className="admin-form-field admin-full-width">
-                  <label>Product Image URL *</label>
+                  <label>Product Images</label>
+                  <small>
+                    Add up to 3 image URLs of the same product. The first image is the main image.
+                  </small>
 
-                  <input
-                    name="image"
-                    value={formData.image}
-                    onChange={handleChange}
-                    placeholder="Paste product image URL here"
-                    required
-                  />
-
-                  {formData.image && (
-                    <img
-                      src={formData.image}
-                      alt="Product preview"
-                      style={{
-                        width: "150px",
-                        height: "130px",
-                        objectFit: "cover",
-                        marginTop: "12px",
-                        borderRadius: "10px"
-                      }}
+                  <div className="admin-image-url-field">
+                    <label htmlFor="product-image-1">Main Image URL *</label>
+                    <input
+                      id="product-image-1"
+                      name="image"
+                      type="url"
+                      value={formData.image}
+                      onChange={handleChange}
+                      placeholder="Paste the main product image URL"
+                      required
                     />
-                  )}
+                    {formData.image && (
+                      <img className="admin-image-preview" src={formData.image} alt="Main product preview" />
+                    )}
+                  </div>
+
+                  <div className="admin-image-url-field">
+                    <label htmlFor="product-image-2">Second Image URL (optional)</label>
+                    <input
+                      id="product-image-2"
+                      name="image2"
+                      type="url"
+                      value={formData.image2}
+                      onChange={handleChange}
+                      placeholder="Paste the second product image URL"
+                    />
+                    {formData.image2 && (
+                      <img className="admin-image-preview" src={formData.image2} alt="Second product preview" />
+                    )}
+                  </div>
+
+                  <div className="admin-image-url-field">
+                    <label htmlFor="product-image-3">Third Image URL (optional)</label>
+                    <input
+                      id="product-image-3"
+                      name="image3"
+                      type="url"
+                      value={formData.image3}
+                      onChange={handleChange}
+                      placeholder="Paste the third product image URL"
+                    />
+                    {formData.image3 && (
+                      <img className="admin-image-preview" src={formData.image3} alt="Third product preview" />
+                    )}
+                  </div>
                 </div>
 
                 <div className="admin-form-field admin-full-width">
