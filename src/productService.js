@@ -21,7 +21,8 @@ export async function getProducts() {
 
   return snapshot.docs.map((item) => ({
     id: item.id,
-    ...item.data()
+    ...item.data(),
+    showOnHome: item.data().showOnHome ?? false
   }));
 }
 
@@ -35,7 +36,6 @@ function prepareProductData(productData) {
     .map((url) => String(url).trim())
     .filter(Boolean);
 
-  // Remove duplicate image URLs
   const uniqueImages = [...new Set(images)];
 
   return {
@@ -53,13 +53,13 @@ function prepareProductData(productData) {
     colors: productData.colors || [],
     sizes: productData.sizes || [],
 
-    // Main image
     image: uniqueImages[0] || "",
-
-    // All product images
     images: uniqueImages,
 
-    inStock: productData.inStock ?? true
+    inStock: productData.inStock ?? true,
+
+    // Homepage selection
+    showOnHome: productData.showOnHome ?? false
   };
 }
 

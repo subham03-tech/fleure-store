@@ -1,9 +1,11 @@
 
 import { useEffect, useState } from "react";
+
 import {
-  Search, Eye, ShoppingBag, Heart, Menu, X, ArrowRight,
-  Flower2, Camera, Plus, Minus, Leaf, Truck, ShieldCheck,
-  Gift, ChevronDown, Check, MapPin, UserRound
+  ShoppingBag, Heart, Menu, X, ArrowRight,
+  Flower2, Camera, Plus, Minus, Leaf, Truck,
+  ShieldCheck, Gift, ChevronDown, Check, MapPin,
+  UserRound
 } from "lucide-react";
 
 import {
@@ -22,6 +24,7 @@ import CustomerDashboard from "./pages/CustomerDashboard";
 import { findDeliveryArea } from "./deliveryAreas";
 import FlowersPage from "./pages/FlowersPage";
 import ProductDetailsPage from "./components/ProductDetailsPage";
+
 import "./App.css";
 
 // FLOWER CATEGORIES
@@ -63,7 +66,9 @@ const categories = [
 
 function readSavedLocation() {
   try {
-    return JSON.parse(localStorage.getItem("fleureDeliveryLocation")) || null;
+    return JSON.parse(
+      localStorage.getItem("fleureDeliveryLocation")
+    ) || null;
   } catch {
     return null;
   }
@@ -71,24 +76,22 @@ function readSavedLocation() {
 
 function App() {
   // FIREBASE PRODUCTS
+
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productError, setProductError] = useState("");
   const [showFlowersPage, setShowFlowersPage] = useState(false);
 
   // SHOPPING STATES
+
   const [cart, setCart] = useState([]);
   const [wishlist, setWishlist] = useState([]);
-  const [search, setSearch] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
-  // QUICK VIEW STATE - FIXED
-  const [quickViewProduct, setQuickViewProduct] = useState(null);
-
   // AUTHENTICATION STATES
+
   const [adminUser, setAdminUser] = useState(null);
   const [customerUser, setCustomerUser] = useState(null);
 
@@ -100,6 +103,7 @@ function App() {
   const [authChecked, setAuthChecked] = useState(false);
 
   // DELIVERY LOCATION STATES
+
   const [locationOpen, setLocationOpen] = useState(false);
   const [pinInput, setPinInput] = useState("");
   const [checkedArea, setCheckedArea] = useState(null);
@@ -107,9 +111,19 @@ function App() {
   const [deliveryLocation, setDeliveryLocation] = useState(readSavedLocation);
 
   // CATEGORY SLIDESHOW STATE
+
   const [activeSlide, setActiveSlide] = useState(0);
 
+  // ONLY PRODUCTS SELECTED BY ADMIN
+
+  const homepageProducts = products
+    .filter((product) => product.showOnHome === true)
+    .slice(0, 8);
+
+  // SCROLL TO HOMEPAGE PRODUCTS
+
   const scrollToProducts = () => {
+    setSelectedProduct(null);
     setShowFlowersPage(false);
 
     setTimeout(() => {
@@ -121,6 +135,7 @@ function App() {
   };
 
   // CATEGORY SLIDESHOW TIMER
+
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % categories.length);
@@ -130,6 +145,7 @@ function App() {
   }, []);
 
   // VERIFY FIREBASE AUTHENTICATION
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -154,6 +170,7 @@ function App() {
         }
       } catch (error) {
         console.error("Authentication verification failed:", error);
+
         setAdminUser(null);
         setCustomerUser(null);
         setShowCustomerDashboard(false);
@@ -166,6 +183,7 @@ function App() {
   }, []);
 
   // LOAD PRODUCTS FROM FIRESTORE
+
   useEffect(() => {
     let active = true;
 
@@ -198,11 +216,11 @@ function App() {
   }, []);
 
   // CLOSE POPUPS WITH ESCAPE
+
   useEffect(() => {
     const handleEscape = (event) => {
       if (event.key === "Escape") {
         setSelectedProduct(null);
-        setQuickViewProduct(null);
         setLocationOpen(false);
         setCartOpen(false);
         setLoginMenuOpen(false);
@@ -214,48 +232,8 @@ function App() {
     return () => window.removeEventListener("keydown", handleEscape);
   }, []);
 
-  // CLOSE LOGIN DROPDOWN WHEN CLICKING OUTSIDE
-  useEffect(() => {
-    if (!loginMenuOpen) return;
-
-    const handleOutsideClick = (event) => {
-      if (!event.target.closest(".login-menu-wrap")) {
-        setLoginMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, [loginMenuOpen]);
-
-  // REVEAL ANIMATIONS
-  useEffect(() => {
-    const elements = document.querySelectorAll(".reveal");
-
-    if (!("IntersectionObserver" in window)) {
-      elements.forEach((element) => element.classList.add("is-visible"));
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries, currentObserver) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            currentObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-
-    elements.forEach((element) => observer.observe(element));
-
-    return () => observer.disconnect();
-  }, []);
-
   // CART TOTALS
+
   const cartCount = cart.reduce(
     (total, item) => total + item.quantity,
     0
@@ -267,6 +245,7 @@ function App() {
   );
 
   // ADD TO CART
+
   function addToCart(product) {
     if (!product.inStock) return;
 
@@ -286,6 +265,7 @@ function App() {
   }
 
   // CHANGE CART QUANTITY
+
   function changeQuantity(id, amount) {
     setCart((current) =>
       current
@@ -299,6 +279,7 @@ function App() {
   }
 
   // WISHLIST
+
   function toggleWishlist(id) {
     setWishlist((current) =>
       current.includes(id)
@@ -308,14 +289,34 @@ function App() {
   }
 
   // OPEN FLOWER COLLECTION
+
   function selectCategory() {
+    setSelectedProduct(null);
     setShowFlowersPage(true);
     setMenuOpen(false);
-    setSearchOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  // OPEN FULL PRODUCT DETAILS
+
+  function openProductDetails(product) {
+    setSelectedProduct(product);
+    setShowFlowersPage(false);
+    setMenuOpen(false);
+    setCartOpen(false);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
   }
 
   // PIN CODE FUNCTIONS
+
   function openLocationPopup() {
     setPinInput(deliveryLocation?.pincode || "");
     setCheckedArea(null);
@@ -360,17 +361,20 @@ function App() {
   }
 
   // RETURN TO STOREFRONT
+
   function continueShopping() {
     setShowCustomerDashboard(false);
     setShowUserAuth(false);
   }
 
   // WAIT FOR FIREBASE AUTH CHECK
+
   if (!authChecked) {
     return <div className="auth-page">Loading FLEURÉ...</div>;
   }
 
   // ADMIN LOGIN
+
   if (showAdminLogin) {
     return (
       <AdminLogin
@@ -399,20 +403,35 @@ function App() {
   }
 
   // ADMIN DASHBOARD
+
   if (adminUser) {
     return (
       <AdminDashboard
         user={adminUser}
         onLogout={async () => {
-          await signOut(auth);
-          setAdminUser(null);
-          setShowAdminLogin(false);
+          try {
+            // Reload products after admin changes
+
+            const updatedProducts = await getProducts();
+
+            setProducts(updatedProducts);
+            setProductError("");
+
+            await signOut(auth);
+
+            setAdminUser(null);
+            setShowAdminLogin(false);
+          } catch (error) {
+            console.error("Admin logout failed:", error);
+            alert("Unable to refresh products. Please try again.");
+          }
         }}
       />
     );
   }
 
   // CUSTOMER LOGIN
+
   if (showUserAuth) {
     return (
       <UserAuth
@@ -427,6 +446,7 @@ function App() {
   }
 
   // CUSTOMER DASHBOARD
+
   if (customerUser && showCustomerDashboard) {
     return (
       <CustomerDashboard
@@ -445,15 +465,18 @@ function App() {
     <div className="store">
 
       {/* ANNOUNCEMENT */}
+
       <div className="announcement">
         <Leaf size={14} />
         <span>Beautiful blooms, delivered with love.</span>
+
         <span className="announcement-extra">
           Complimentary greeting card with every order
         </span>
       </div>
 
       {/* NAVBAR */}
+
       <header className="navbar">
 
         <button
@@ -468,6 +491,7 @@ function App() {
           href="#home"
           className="brand"
           onClick={() => {
+            setSelectedProduct(null);
             setShowFlowersPage(false);
             setMenuOpen(false);
           }}
@@ -481,6 +505,7 @@ function App() {
           <a
             href="#home"
             onClick={() => {
+              setSelectedProduct(null);
               setShowFlowersPage(false);
               setMenuOpen(false);
             }}
@@ -492,10 +517,14 @@ function App() {
             href="#flowers"
             onClick={(event) => {
               event.preventDefault();
+              setSelectedProduct(null);
               setShowFlowersPage(true);
               setMenuOpen(false);
-              setSearchOpen(false);
-              window.scrollTo({ top: 0, behavior: "smooth" });
+
+              window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+              });
             }}
           >
             Flowers
@@ -504,6 +533,7 @@ function App() {
           <a
             href="#occasions"
             onClick={() => {
+              setSelectedProduct(null);
               setShowFlowersPage(false);
               setMenuOpen(false);
             }}
@@ -514,6 +544,7 @@ function App() {
           <a
             href="#about"
             onClick={() => {
+              setSelectedProduct(null);
               setShowFlowersPage(false);
               setMenuOpen(false);
             }}
@@ -524,6 +555,7 @@ function App() {
           <a
             href="#footer"
             onClick={() => {
+              setSelectedProduct(null);
               setShowFlowersPage(false);
               setMenuOpen(false);
             }}
@@ -536,6 +568,7 @@ function App() {
         <div className="nav-actions">
 
           {/* LOGIN MENU */}
+
           <div className="login-menu-wrap">
 
             <button
@@ -590,6 +623,7 @@ function App() {
           </div>
 
           {/* DELIVERY LOCATION */}
+
           <button
             className="delivery-location-button"
             onClick={openLocationPopup}
@@ -609,25 +643,8 @@ function App() {
             <ChevronDown size={15} />
           </button>
 
-          {/* SEARCH */}
-          <button
-            className="icon-button"
-            onClick={() => setSearchOpen(!searchOpen)}
-            aria-label="Search flowers"
-          >
-            <Search size={20} />
-          </button>
-
-          {/* WISHLIST */}
-          <button
-            className="icon-button wishlist-nav"
-            onClick={scrollToProducts}
-            aria-label="View flowers"
-          >
-            <Heart size={20} />
-          </button>
-
           {/* CART */}
+
           <button
             className="cart-button"
             onClick={() => setCartOpen(true)}
@@ -635,6 +652,7 @@ function App() {
           >
             <ShoppingBag size={19} />
             <span>Cart</span>
+
             <span className="cart-count" key={cartCount}>
               {cartCount}
             </span>
@@ -643,33 +661,11 @@ function App() {
         </div>
       </header>
 
-      {/* SEARCH PANEL */}
-      {searchOpen && (
-        <div className="search-panel">
-          <Search size={19} />
-
-          <input
-            autoFocus
-            placeholder="Search your favourite flowers..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-
-          <button
-            onClick={() => {
-              setSearch("");
-              setSearchOpen(false);
-            }}
-            aria-label="Close search"
-          >
-            <X size={19} />
-          </button>
-        </div>
-      )}
-
       {/* PAGE CONTENT */}
+
       {selectedProduct ? (
         <ProductDetailsPage
+          key={selectedProduct.id}
           product={selectedProduct}
           addToCart={addToCart}
           toggleWishlist={toggleWishlist}
@@ -687,13 +683,14 @@ function App() {
           addToCart={addToCart}
           toggleWishlist={toggleWishlist}
           wishlist={wishlist}
-          onSelectProduct={setSelectedProduct}
+          onSelectProduct={openProductDetails}
         />
       ) : (
 
         <main>
 
           {/* HERO SECTION */}
+
           <section className="hero" id="home">
 
             <div className="petal-layer" aria-hidden="true">
@@ -705,7 +702,10 @@ function App() {
                     left: `${(index * 37) % 100}%`,
                     animationDelay: `${(index * 0.8) % 7}s`,
                     animationDuration: `${7 + (index % 5) * 2}s`,
-                    "--drift": `${(index % 2 === 0 ? 1 : -1) * (30 + index * 3)}px`
+                    "--drift": `${
+                      (index % 2 === 0 ? 1 : -1) *
+                      (30 + index * 3)
+                    }px`
                   }}
                 />
               ))}
@@ -747,6 +747,7 @@ function App() {
           </section>
 
           {/* BENEFITS */}
+
           <section className="benefits reveal">
             <div><Truck /><span>Fresh flower delivery</span></div>
             <div><Flower2 /><span>Handcrafted arrangements</span></div>
@@ -755,6 +756,7 @@ function App() {
           </section>
 
           {/* CATEGORIES */}
+
           <section className="section categories-section" id="collections">
 
             <div className="section-heading reveal">
@@ -792,7 +794,8 @@ function App() {
                   className="slide-arrow slide-prev"
                   onClick={() =>
                     setActiveSlide(
-                      (prev) => (prev - 1 + categories.length) % categories.length
+                      (prev) =>
+                        (prev - 1 + categories.length) % categories.length
                     )
                   }
                   aria-label="Previous category"
@@ -803,7 +806,9 @@ function App() {
                 <button
                   className="slide-arrow slide-next"
                   onClick={() =>
-                    setActiveSlide((prev) => (prev + 1) % categories.length)
+                    setActiveSlide(
+                      (prev) => (prev + 1) % categories.length
+                    )
                   }
                   aria-label="Next category"
                 >
@@ -826,7 +831,8 @@ function App() {
             </div>
           </section>
 
-          {/* BESTSELLER PRODUCTS */}
+          {/* HOMEPAGE PRODUCTS SELECTED BY ADMIN */}
+
           <section className="section products-section" id="bestsellers">
 
             <div className="products-heading reveal">
@@ -841,8 +847,11 @@ function App() {
                 onClick={() => {
                   setShowFlowersPage(true);
                   setMenuOpen(false);
-                  setSearchOpen(false);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
+
+                  window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                  });
                 }}
               >
                 View all flowers <ArrowRight size={17} />
@@ -864,16 +873,29 @@ function App() {
                   <h3>Products could not be loaded</h3>
                   <p>{productError}</p>
                 </div>
-              ) : products.length > 0 ? (
+              ) : homepageProducts.length > 0 ? (
 
-                products.slice(0, 8).map((product, index) => (
+                homepageProducts.map((product, index) => (
                   <article
                     className="product-card reveal reveal-up"
                     key={product.id}
-                    style={{ transitionDelay: `${index * 110}ms` }}
+                    style={{
+                      transitionDelay: `${index * 110}ms`
+                    }}
                   >
 
-                    <div className="product-image">
+                    <div
+                      className="product-image"
+                      onClick={() => openProductDetails(product)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          openProductDetails(product);
+                        }
+                      }}
+                    >
 
                       <img src={product.image} alt={product.name} />
 
@@ -884,42 +906,65 @@ function App() {
                       )}
 
                       <button
-                        className="quick-view-trigger"
-                        onClick={() => setQuickViewProduct(product)}
-                        aria-label={`Quick view ${product.name}`}
-                      >
-                        <Eye size={16} /> Quick View
-                      </button>
-
-                      <button
-                        className={`wishlist-button ${wishlist.includes(product.id) ? "liked" : ""}`}
-                        onClick={() => toggleWishlist(product.id)}
+                        className={`wishlist-button ${
+                          wishlist.includes(product.id) ? "liked" : ""
+                        }`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggleWishlist(product.id);
+                        }}
                         aria-label="Toggle wishlist"
                       >
                         <Heart
                           size={19}
-                          fill={wishlist.includes(product.id) ? "currentColor" : "none"}
+                          fill={
+                            wishlist.includes(product.id)
+                              ? "currentColor"
+                              : "none"
+                          }
                         />
                       </button>
 
                       <button
                         className="quick-add"
-                        onClick={() => addToCart(product)}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          addToCart(product);
+                        }}
                         disabled={!product.inStock}
                       >
                         {product.inStock ? (
-                          <><Plus size={17} /> Add to bag</>
+                          <>
+                            <Plus size={17} /> Add to bag
+                          </>
                         ) : "Out of stock"}
                       </button>
 
                     </div>
 
                     <div className="product-details">
-                      <span className="product-category">{product.category}</span>
-                      <h3>{product.name}</h3>
+
+                      <span className="product-category">
+                        {product.category}
+                      </span>
+
+                      <h3
+                        onClick={() => openProductDetails(product)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            openProductDetails(product);
+                          }
+                        }}
+                      >
+                        {product.name}
+                      </h3>
+
                       <p>{product.description}</p>
 
                       <div className="price-row">
+
                         <span className="price">
                           ₹{Number(product.price || 0).toLocaleString("en-IN")}
                         </span>
@@ -929,6 +974,7 @@ function App() {
                             ₹{Number(product.oldPrice).toLocaleString("en-IN")}
                           </span>
                         )}
+
                       </div>
                     </div>
 
@@ -938,8 +984,11 @@ function App() {
               ) : (
                 <div className="empty-products">
                   <Flower2 size={35} />
-                  <h3>No flowers available</h3>
-                  <p>Our collection will be updated soon.</p>
+                  <h3>Our featured blooms are coming soon.</h3>
+                  <p>
+                    No homepage products have been selected yet.
+                    Please check back soon.
+                  </p>
                 </div>
               )}
 
@@ -947,6 +996,7 @@ function App() {
           </section>
 
           {/* OUR STORY */}
+
           <section className="story-section" id="about">
 
             <div className="story-image reveal reveal-left">
@@ -957,6 +1007,7 @@ function App() {
             </div>
 
             <div className="story-content reveal reveal-right">
+
               <span className="eyebrow">A NOTE FROM OUR STUDIO</span>
 
               <h2>
@@ -977,11 +1028,12 @@ function App() {
               <a href="#collections" className="story-link">
                 Discover our collection <ArrowRight size={17} />
               </a>
-            </div>
 
+            </div>
           </section>
 
           {/* OCCASIONS */}
+
           <section className="section occasions-section" id="occasions">
 
             <div className="section-heading reveal">
@@ -1027,6 +1079,7 @@ function App() {
           </section>
 
           {/* NEWSLETTER */}
+
           <section className="newsletter reveal reveal-up">
 
             <Flower2 size={27} />
@@ -1065,6 +1118,7 @@ function App() {
       )}
 
       {/* FOOTER */}
+
       <footer className="footer" id="footer">
 
         <div className="footer-main reveal">
@@ -1114,118 +1168,8 @@ function App() {
 
       </footer>
 
-      {/* QUICK VIEW POPUP */}
-      {quickViewProduct && (
-        <div
-          className="quick-view-backdrop"
-          onClick={() => setQuickViewProduct(null)}
-        >
-          <div
-            className="quick-view-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="quick-view-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-
-            <button
-              className="quick-view-close"
-              onClick={() => setQuickViewProduct(null)}
-              aria-label="Close quick view"
-            >
-              <X size={20} />
-            </button>
-
-            <div className="quick-view-image">
-              <img
-                src={quickViewProduct.image}
-                alt={quickViewProduct.name}
-              />
-            </div>
-
-            <div className="quick-view-details">
-
-              <span className="eyebrow">
-                {quickViewProduct.category}
-              </span>
-
-              <h2 id="quick-view-title">
-                {quickViewProduct.name}
-              </h2>
-
-              <p>{quickViewProduct.description}</p>
-
-              <div className="quick-view-price">
-
-                <strong>
-                  ₹{Number(quickViewProduct.price || 0).toLocaleString("en-IN")}
-                </strong>
-
-                {quickViewProduct.oldPrice && (
-                  <span>
-                    ₹{Number(quickViewProduct.oldPrice).toLocaleString("en-IN")}
-                  </span>
-                )}
-
-              </div>
-
-              <div className="quick-view-options">
-
-                <p>
-                  <strong>Colours:</strong>{" "}
-                  {(quickViewProduct.colors || []).join(", ") || "Not specified"}
-                </p>
-
-                <p>
-                  <strong>Available sizes:</strong>{" "}
-                  {(quickViewProduct.sizes || []).join(", ") || "Not specified"}
-                </p>
-
-                <p className={quickViewProduct.inStock ? "in-stock" : "out-stock"}>
-                  {quickViewProduct.inStock
-                    ? "Available in stock"
-                    : "Currently out of stock"}
-                </p>
-
-              </div>
-
-              <button
-                className="primary-button"
-                disabled={!quickViewProduct.inStock}
-                onClick={() => {
-                  addToCart(quickViewProduct);
-                  setQuickViewProduct(null);
-                  setCartOpen(true);
-                }}
-              >
-                <ShoppingBag size={17} />
-                {quickViewProduct.inStock ? "Add to bag" : "Out of stock"}
-              </button>
-
-              <button
-                className="quick-view-wishlist"
-                onClick={() => toggleWishlist(quickViewProduct.id)}
-              >
-                <Heart
-                  size={17}
-                  fill={
-                    wishlist.includes(quickViewProduct.id)
-                      ? "currentColor"
-                      : "none"
-                  }
-                />
-
-                {wishlist.includes(quickViewProduct.id)
-                  ? "Saved to wishlist"
-                  : "Add to wishlist"}
-              </button>
-
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* CART DRAWER */}
+
       {cartOpen && (
         <div
           className="cart-backdrop"
@@ -1309,7 +1253,9 @@ function App() {
 
                   <div>
                     <span>Subtotal</span>
-                    <strong>₹{cartTotal.toLocaleString("en-IN")}</strong>
+                    <strong>
+                      ₹{cartTotal.toLocaleString("en-IN")}
+                    </strong>
                   </div>
 
                   <p>Delivery charges calculated at checkout.</p>
@@ -1333,6 +1279,7 @@ function App() {
       )}
 
       {/* PIN CODE VERIFICATION POPUP */}
+
       {locationOpen && (
         <div
           className="location-backdrop"
@@ -1356,6 +1303,7 @@ function App() {
 
             <div className="location-heading">
               <MapPin size={23} />
+
               <h3 id="location-title">
                 Let's Personalize Your Experience!
               </h3>

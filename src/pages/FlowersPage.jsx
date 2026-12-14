@@ -33,7 +33,7 @@ const flowerColors = [
 ];
 
 // PRODUCT IMAGE SLIDESHOW
-function ProductHoverSlideshow({ product }) {
+function ProductHoverSlideshow({ product, onSelectProduct }) {
   const [isHovered, setIsHovered] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -90,6 +90,8 @@ function ProductHoverSlideshow({ product }) {
       loading="lazy"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
+      onClick={() => onSelectProduct(product)}
+      style={{ cursor: "pointer" }}
       onError={(event) => {
         event.currentTarget.onerror = null;
         event.currentTarget.style.visibility = "hidden";
@@ -106,7 +108,7 @@ export default function FlowersPage({
   addToCart,
   toggleWishlist,
   wishlist = [],
-  setQuickViewProduct
+  onSelectProduct
 }) {
   const [selectedCategory, setSelectedCategory] = useState("All Flowers");
   const [selectedColor, setSelectedColor] = useState("All");
@@ -170,6 +172,17 @@ export default function FlowersPage({
     setMaxPrice(10000);
     setSearch("");
     setSortBy("featured");
+  };
+
+  // OPEN PRODUCT DETAILS
+  const openProductDetails = (product) => {
+    if (typeof onSelectProduct === "function") {
+      onSelectProduct(product);
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
   };
 
   return (
@@ -241,7 +254,7 @@ export default function FlowersPage({
 
             <select
               value={selectedColor}
-              onChange={(e) => setSelectedColor(e.target.value)}
+              onChange={(event) => setSelectedColor(event.target.value)}
             >
               {flowerColors.map((color) => (
                 <option key={color} value={color}>
@@ -261,7 +274,9 @@ export default function FlowersPage({
               max="10000"
               step="100"
               value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
+              onChange={(event) =>
+                setMaxPrice(Number(event.target.value))
+              }
             />
 
             <p>
@@ -300,7 +315,7 @@ export default function FlowersPage({
 
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+                onChange={(event) => setSortBy(event.target.value)}
               >
                 <option value="featured">Featured</option>
                 <option value="low">Price: Low to High</option>
@@ -317,7 +332,7 @@ export default function FlowersPage({
 
             <input
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
               placeholder="Search flowers..."
             />
 
@@ -355,7 +370,10 @@ export default function FlowersPage({
                   {/* PRODUCT IMAGE */}
                   <div className="flowers-product-image">
 
-                    <ProductHoverSlideshow product={product} />
+                    <ProductHoverSlideshow
+                      product={product}
+                      onSelectProduct={openProductDetails}
+                    />
 
                     {/* WISHLIST */}
                     <button
@@ -373,14 +391,6 @@ export default function FlowersPage({
                       />
                     </button>
 
-                    {/* QUICK VIEW */}
-                    <button
-                      className="flowers-quick-view"
-                      onClick={() => setQuickViewProduct(product)}
-                    >
-                      Quick View
-                    </button>
-
                   </div>
 
                   {/* PRODUCT DETAILS */}
@@ -388,7 +398,12 @@ export default function FlowersPage({
 
                     <span>{product.category}</span>
 
-                    <h3>{product.name}</h3>
+                    <h3
+                      onClick={() => openProductDetails(product)}
+                      style={{ cursor: "pointer" }}
+                    >
+                      {product.name}
+                    </h3>
 
                     {/* PRICE */}
                     <div className="flowers-product-price">

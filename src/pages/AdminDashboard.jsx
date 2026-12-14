@@ -15,7 +15,8 @@ import {
   Trash2,
   ImagePlus,
   XCircle,
-  RefreshCw
+  RefreshCw,
+  Home
 } from "lucide-react";
 
 import {
@@ -50,7 +51,8 @@ export default function AdminDashboard({ user, onLogout }) {
     image: "",
     image2: "",
     image3: "",
-    inStock: true
+    inStock: true,
+    showOnHome: false
   };
 
   const [formData, setFormData] = useState(initialForm);
@@ -64,50 +66,51 @@ export default function AdminDashboard({ user, onLogout }) {
 
   // LOAD PRODUCTS
   async function loadProducts() {
-  try {
-    setLoading(true);
-    setError("");
-
-    const data = await getProducts();
-    setProducts(data);
-  } catch (err) {
-    console.error("Product loading error:", err);
-    setError("Unable to load products. Check Firebase permissions.");
-  } finally {
-    setLoading(false);
-  }
-}
-
-useEffect(() => {
-  let ignore = false;
-
-  async function fetchProducts() {
     try {
-      const data = await getProducts();
+      setLoading(true);
+      setError("");
 
-      if (!ignore) {
-        setProducts(data);
-        setError("");
-      }
+      const data = await getProducts();
+      setProducts(data);
     } catch (err) {
       console.error("Product loading error:", err);
-
-      if (!ignore) {
-        setError("Unable to load products. Check Firebase permissions.");
-      }
+      setError("Unable to load products. Check Firebase permissions.");
     } finally {
-      if (!ignore) {
-        setLoading(false);
-      }
+      setLoading(false);
     }
   }
 
-  fetchProducts();
+  useEffect(() => {
+    let ignore = false;
 
-  return () => {
-    ignore = true;
-  };
-}, []);
+    async function fetchProducts() {
+      try {
+        const data = await getProducts();
+
+        if (!ignore) {
+          setProducts(data);
+          setError("");
+        }
+      } catch (err) {
+        console.error("Product loading error:", err);
+
+        if (!ignore) {
+          setError("Unable to load products. Check Firebase permissions.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchProducts();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
   // FORM INPUT HANDLING
   function handleChange(event) {
     const { name, value, type, checked } = event.target;
@@ -142,7 +145,8 @@ useEffect(() => {
       image: product.image || product.images?.[0] || "",
       image2: product.images?.[1] || "",
       image3: product.images?.[2] || "",
-      inStock: product.inStock ?? true
+      inStock: product.inStock ?? true,
+      showOnHome: product.showOnHome ?? false
     });
 
     setError("");
@@ -175,29 +179,50 @@ useEffect(() => {
       return;
     }
 
+    // HOMEPAGE PRODUCT LIMIT
+    const selectedHomeProducts = products.filter(
+      (product) => product.showOnHome
+    ).length;
+
+    const alreadySelected = editingProduct?.showOnHome === true;
+
+    if (
+      formData.showOnHome &&
+      !alreadySelected &&
+      selectedHomeProducts >= 8
+    ) {
+      alert("You can select a maximum of 8 homepage products.");
+      return;
+    }
+
     const productData = {
       ...formData,
       name: formData.name.trim(),
       description: formData.description.trim(),
       image: formData.image.trim(),
+
       images: [formData.image, formData.image2, formData.image3]
         .map((url) => url.trim())
         .filter(Boolean),
+
       price: Number(formData.price),
+
       oldPrice: formData.oldPrice
         ? Number(formData.oldPrice)
         : null,
+
       colors: formData.colors
         .split(",")
         .map((item) => item.trim())
         .filter(Boolean),
+
       sizes: formData.sizes
         .split(",")
         .map((item) => item.trim())
         .filter(Boolean)
     };
 
-    // These are form-only fields; Firestore stores the gallery in images[].
+    // FORM-ONLY FIELDS
     delete productData.image2;
     delete productData.image3;
 
@@ -254,7 +279,7 @@ useEffect(() => {
     }
   }
 
-  // 25 DEMO PRODUCTS
+  // DEMO PRODUCTS
   async function addDemoProducts() {
     const demoProducts = [
       {
@@ -509,7 +534,6 @@ useEffect(() => {
       }
     ];
 
-    // Shared temporary demo image.
     const imageUrl =
       "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=85";
 
@@ -540,7 +564,8 @@ useEffect(() => {
         await addProduct({
           ...product,
           image: imageUrl,
-          inStock: true
+          inStock: true,
+          showOnHome: false
         });
       }
 
@@ -565,10 +590,16 @@ useEffect(() => {
   );
 
   const totalProducts = products.length;
+
   const availableProducts = products.filter(
     (item) => item.inStock
   ).length;
+
   const unavailableProducts = totalProducts - availableProducts;
+
+  const homepageProducts = products.filter(
+    (product) => product.showOnHome
+  );
 
   return (
     <div className="admin-dashboard">
@@ -684,6 +715,11 @@ useEffect(() => {
                   and {unavailableProducts} out of stock.
                 </p>
 
+                <p>
+                  <Home size={16} /> Homepage products selected:{" "}
+                  <strong>{homepageProducts.length}/8</strong>
+                </p>
+
                 <button onClick={() => setActiveTab("Products")}>
                   Manage Products
                 </button>
@@ -737,6 +773,8 @@ useEffect(() => {
 
               <div className="admin-product-count">
                 Showing {filteredProducts.length} products
+                {" · "}
+                Homepage: {homepageProducts.length}/8
               </div>
 
               {loading ? (
@@ -782,6 +820,12 @@ useEffect(() => {
                         >
                           {product.inStock ? "In Stock" : "Out of Stock"}
                         </span>
+
+                        {product.showOnHome && (
+                          <span className="homepage-product-badge">
+                            <Home size={13} /> Homepage
+                          </span>
+                        )}
 
                       </div>
 
@@ -1001,14 +1045,19 @@ useEffect(() => {
                   />
                 </div>
 
+                {/* PRODUCT IMAGES */}
                 <div className="admin-form-field admin-full-width">
                   <label>Product Images</label>
+
                   <small>
-                    Add up to 3 image URLs of the same product. The first image is the main image.
+                    Add up to 3 image URLs. The first image is the main image.
                   </small>
 
                   <div className="admin-image-url-field">
-                    <label htmlFor="product-image-1">Main Image URL *</label>
+                    <label htmlFor="product-image-1">
+                      Main Image URL *
+                    </label>
+
                     <input
                       id="product-image-1"
                       name="image"
@@ -1018,13 +1067,21 @@ useEffect(() => {
                       placeholder="Paste the main product image URL"
                       required
                     />
+
                     {formData.image && (
-                      <img className="admin-image-preview" src={formData.image} alt="Main product preview" />
+                      <img
+                        className="admin-image-preview"
+                        src={formData.image}
+                        alt="Main product preview"
+                      />
                     )}
                   </div>
 
                   <div className="admin-image-url-field">
-                    <label htmlFor="product-image-2">Second Image URL (optional)</label>
+                    <label htmlFor="product-image-2">
+                      Second Image URL (optional)
+                    </label>
+
                     <input
                       id="product-image-2"
                       name="image2"
@@ -1033,13 +1090,21 @@ useEffect(() => {
                       onChange={handleChange}
                       placeholder="Paste the second product image URL"
                     />
+
                     {formData.image2 && (
-                      <img className="admin-image-preview" src={formData.image2} alt="Second product preview" />
+                      <img
+                        className="admin-image-preview"
+                        src={formData.image2}
+                        alt="Second product preview"
+                      />
                     )}
                   </div>
 
                   <div className="admin-image-url-field">
-                    <label htmlFor="product-image-3">Third Image URL (optional)</label>
+                    <label htmlFor="product-image-3">
+                      Third Image URL (optional)
+                    </label>
+
                     <input
                       id="product-image-3"
                       name="image3"
@@ -1048,14 +1113,19 @@ useEffect(() => {
                       onChange={handleChange}
                       placeholder="Paste the third product image URL"
                     />
+
                     {formData.image3 && (
-                      <img className="admin-image-preview" src={formData.image3} alt="Third product preview" />
+                      <img
+                        className="admin-image-preview"
+                        src={formData.image3}
+                        alt="Third product preview"
+                      />
                     )}
                   </div>
                 </div>
 
+                {/* STOCK OPTION */}
                 <div className="admin-form-field admin-full-width">
-
                   <label className="admin-stock-checkbox">
                     <input
                       type="checkbox"
@@ -1063,10 +1133,31 @@ useEffect(() => {
                       checked={formData.inStock}
                       onChange={handleChange}
                     />
-
                     Product is available in stock
                   </label>
+                </div>
 
+                {/* HOMEPAGE OPTION */}
+                <div className="admin-form-field admin-full-width">
+                  <label className="admin-stock-checkbox">
+                    <input
+                      type="checkbox"
+                      name="showOnHome"
+                      checked={formData.showOnHome}
+                      onChange={handleChange}
+                      disabled={
+                        !formData.showOnHome &&
+                        products.filter((product) => product.showOnHome).length >= 8
+                      }
+                    />
+
+                    Show this product on homepage
+                  </label>
+
+                  <small>
+                    Select up to 8 products to display on your homepage.
+                    Currently selected: {homepageProducts.length}/8
+                  </small>
                 </div>
 
               </div>

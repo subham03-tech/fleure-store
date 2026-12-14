@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import {  useMemo, useState } from "react";
 import {
   ShoppingBag,
   Heart,
@@ -9,6 +9,8 @@ import {
   ShieldCheck,
   Truck
 } from "lucide-react";
+
+import "./ProductDetailsPage.css";
 
 export default function ProductDetailsPage({
   product,
@@ -43,8 +45,15 @@ export default function ProductDetailsPage({
     onOpenCart();
   }
 
+  function handleBuyNow() {
+    if (!product.inStock) return;
+    addToCart(product);
+    onOpenCart();
+  }
+
   return (
     <main className="product-details-page">
+
       <div className="product-breadcrumb">
         <button onClick={onBack}>Home</button>
         <ChevronRight size={15} />
@@ -54,7 +63,9 @@ export default function ProductDetailsPage({
       </div>
 
       <section className="product-details-layout">
+
         <div className="product-gallery">
+
           <div className="product-thumbnail-list">
             {images.map((image, index) => (
               <button
@@ -69,6 +80,7 @@ export default function ProductDetailsPage({
           </div>
 
           <div className="product-main-image">
+
             {images.length > 0 ? (
               <img
                 src={images[activeImage] || images[0]}
@@ -90,16 +102,21 @@ export default function ProductDetailsPage({
                 fill={isWishlisted ? "currentColor" : "none"}
               />
             </button>
+
           </div>
         </div>
 
         <div className="product-information">
-          <span className="eyebrow">{product.category || "FLEURÉ COLLECTION"}</span>
+
+          <span className="eyebrow">
+            {product.category || "FLEURÉ COLLECTION"}
+          </span>
 
           <h1>{product.name}</h1>
 
           <p className="product-description">
-            {product.description || "A thoughtfully arranged floral creation, made with love."}
+            {product.description ||
+              "A thoughtfully arranged floral creation, made with love."}
           </p>
 
           <div className="product-detail-price">
@@ -140,6 +157,7 @@ export default function ProductDetailsPage({
           <h3>Special FLEURÉ Benefits</h3>
 
           <div className="product-benefits-list">
+
             <div>
               <Gift size={21} />
               <span>
@@ -163,9 +181,11 @@ export default function ProductDetailsPage({
                 <small>Shop with confidence</small>
               </span>
             </div>
+
           </div>
 
           <div className="product-detail-actions">
+
             <button
               className="product-detail-add"
               onClick={handleAddToCart}
@@ -178,10 +198,11 @@ export default function ProductDetailsPage({
             <button
               className="product-detail-buy"
               disabled={!product.inStock}
-              onClick={handleAddToCart}
+              onClick={handleBuyNow}
             >
               Buy Now
             </button>
+
           </div>
 
           <p className="product-stock-message">
@@ -189,6 +210,7 @@ export default function ProductDetailsPage({
               ? "This product is available."
               : "This product is currently unavailable."}
           </p>
+
         </div>
       </section>
     </main>

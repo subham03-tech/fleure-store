@@ -5665,4 +5665,29 @@ button:hover {
     transform: none !important;
   }
 }
+.view-full-details-button {
+  width: 100%;
+  margin-top: 12px;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.flowers-product-name {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 
+.flowers-product-name:hover {
+  color: #a17b55;
+}
+
+.flowers-product-image {
+  cursor: pointer;
+}
