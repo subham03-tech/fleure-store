@@ -19,15 +19,28 @@ const productsCollection = collection(db, "products");
 export async function getProducts() {
   const snapshot = await getDocs(productsCollection);
 
-  return snapshot.docs.map((item) => ({
-    id: item.id,
-    ...item.data(),
-    showOnHome: item.data().showOnHome ?? false
-  }));
+  return snapshot.docs.map((item) => {
+    const data = item.data();
+
+    return {
+      id: item.id,
+      ...data,
+      showOnHome: data.showOnHome ?? false,
+      occasions: Array.isArray(data.occasions)
+        ? [...new Set(data.occasions)]
+        : [],
+      images: Array.isArray(data.images)
+        ? data.images
+        : data.image
+          ? [data.image]
+          : []
+    };
+  });
 }
 
 // PREPARE PRODUCT DATA
 function prepareProductData(productData) {
+  // CLEAN PRODUCT IMAGES
   const images = [
     productData.image,
     ...(Array.isArray(productData.images) ? productData.images : [])
@@ -38,11 +51,27 @@ function prepareProductData(productData) {
 
   const uniqueImages = [...new Set(images)];
 
+  // CLEAN OCCASIONS
+  const occasions = Array.isArray(productData.occasions)
+    ? [
+        ...new Set(
+          productData.occasions
+            .filter(Boolean)
+            .map((occasion) => String(occasion).trim())
+            .filter(Boolean)
+        )
+      ]
+    : [];
+
+  // PREPARED PRODUCT
   return {
-    name: productData.name,
-    category: productData.category,
-    flowerType: productData.flowerType,
-    description: productData.description,
+    name: String(productData.name || "").trim(),
+
+    category: productData.category || "Roses",
+
+    flowerType: productData.flowerType || "",
+
+    description: String(productData.description || "").trim(),
 
     price: Number(productData.price),
 
@@ -50,16 +79,24 @@ function prepareProductData(productData) {
       ? Number(productData.oldPrice)
       : null,
 
-    colors: productData.colors || [],
-    sizes: productData.sizes || [],
+    colors: Array.isArray(productData.colors)
+      ? productData.colors
+      : [],
+
+    sizes: Array.isArray(productData.sizes)
+      ? productData.sizes
+      : [],
 
     image: uniqueImages[0] || "",
+
     images: uniqueImages,
 
     inStock: productData.inStock ?? true,
 
-    // Homepage selection
-    showOnHome: productData.showOnHome ?? false
+    showOnHome: productData.showOnHome ?? false,
+
+    // ADMIN-SELECTED OCCASIONS
+    occasions
   };
 }
 
@@ -105,12 +142,14 @@ export async function seedDemoProducts(defaultProducts) {
 
   const migrationSnapshot = await getDoc(migrationRef);
 
+  // STOP IF MIGRATION WAS ALREADY COMPLETED
   if (migrationSnapshot.exists()) {
     return;
   }
 
   const existingProducts = await getDocs(productsCollection);
 
+  // ADD DEFAULT PRODUCTS ONLY IF STORE IS EMPTY
   if (existingProducts.empty) {
     for (const product of defaultProducts) {
       const productData = { ...product };
@@ -125,6 +164,7 @@ export async function seedDemoProducts(defaultProducts) {
     }
   }
 
+  // SAVE MIGRATION STATUS
   await setDoc(migrationRef, {
     completed: true,
     completedAt: serverTimestamp()

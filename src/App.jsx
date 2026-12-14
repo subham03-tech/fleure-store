@@ -64,6 +64,25 @@ const categories = [
   }
 ];
 
+// OCCASION IMAGES
+
+const occasionImages = {
+  "Birthday": "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=900",
+  "Anniversary": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900",
+  "Love & Romance": "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=900",
+  "Wedding": "https://images.unsplash.com/photo-1519741497674-611481863552?w=900",
+  "Congratulations": "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=900",
+  "Mother's Day": "https://images.unsplash.com/photo-1511895426328-dc8714191300?w=900",
+  "Thank You": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=900",
+  "Get Well Soon": "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?w=900",
+  "Sympathy": "https://images.unsplash.com/photo-1508615070457-7baeba4003ab?w=900"
+};
+
+const defaultOccasionImage =
+  "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=900";
+
+// READ SAVED DELIVERY LOCATION
+
 function readSavedLocation() {
   try {
     return JSON.parse(
@@ -74,18 +93,478 @@ function readSavedLocation() {
   }
 }
 
+// OCCASION PAGE
+
+function OccasionPage({
+  products,
+  productsLoading,
+  productError,
+  selectedOccasion,
+  onSelectOccasion,
+  onSelectProduct,
+  addToCart,
+  toggleWishlist,
+  wishlist
+}) {
+  const occasionOptions = [
+    ...new Set(
+      products.flatMap((product) =>
+        Array.isArray(product.occasions)
+          ? product.occasions
+          : []
+      )
+    )
+  ];
+
+  const occasionProducts = products.filter((product) => {
+    const productOccasions = Array.isArray(product.occasions)
+      ? product.occasions
+      : [];
+
+    if (selectedOccasion) {
+      return productOccasions.includes(selectedOccasion);
+    }
+
+    return productOccasions.length > 0;
+  });
+
+  return (
+    <main className="occasion-page">
+      <section
+        className="section"
+        style={{ paddingTop: "35px", paddingBottom: "55px" }}
+      >
+        <div className="section-heading" style={{ marginBottom: "25px" }}>
+          <span className="eyebrow">FIND YOUR PERFECT FLOWERS</span>
+          <h2>Flowers for every <em>occasion.</em></h2>
+          <p>Choose a moment and discover the perfect floral arrangement.</p>
+        </div>
+
+        {productsLoading ? (
+          <div className="empty-products">
+            <Flower2 size={35} />
+            <h3>Preparing your blooms...</h3>
+            <p>Loading available occasions.</p>
+          </div>
+        ) : productError ? (
+          <div className="empty-products">
+            <Flower2 size={35} />
+            <h3>Unable to load occasions</h3>
+            <p>{productError}</p>
+          </div>
+        ) : occasionOptions.length === 0 ? (
+          <div className="empty-products">
+            <Flower2 size={35} />
+            <h3>No occasions added yet.</h3>
+            <p>Assign occasions to your products from the Admin Dashboard.</p>
+          </div>
+        ) : (
+          <>
+            <div
+              className="occasion-filter-list"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                gap: "12px",
+                marginBottom: "35px"
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => onSelectOccasion("")}
+                style={{
+                  padding: "11px 21px",
+                  borderRadius: "30px",
+                  border: !selectedOccasion ? "1px solid #344b3b" : "1px solid #d8d2c8",
+                  background: !selectedOccasion ? "#344b3b" : "#fff",
+                  color: !selectedOccasion ? "#fff" : "#344b3b",
+                  cursor: "pointer",
+                  fontSize: "14px"
+                }}
+              >
+                All Occasions
+              </button>
+
+              {occasionOptions.map((occasion) => (
+                <button
+                  type="button"
+                  key={occasion}
+                  onClick={() => onSelectOccasion(occasion)}
+                  style={{
+                    padding: "11px 21px",
+                    borderRadius: "30px",
+                    border: selectedOccasion === occasion ? "1px solid #344b3b" : "1px solid #d8d2c8",
+                    background: selectedOccasion === occasion ? "#344b3b" : "#fff",
+                    color: selectedOccasion === occasion ? "#fff" : "#344b3b",
+                    cursor: "pointer",
+                    fontSize: "14px",
+                    transition: "all 0.25s ease"
+                  }}
+                >
+                  {occasion}
+                </button>
+              ))}
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "12px",
+                marginBottom: "24px"
+              }}
+            >
+              <div>
+                <span className="eyebrow">
+                  {selectedOccasion ? "YOUR SELECTED OCCASION" : "EXPLORE OUR COLLECTION"}
+                </span>
+                <h2 style={{ marginTop: "6px" }}>
+                  {selectedOccasion || "All Occasion Flowers"}
+                </h2>
+                <p>
+                  {occasionProducts.length} flower
+                  {occasionProducts.length !== 1 ? "s" : ""} available
+                </p>
+              </div>
+
+              {selectedOccasion && (
+                <button className="text-button" onClick={() => onSelectOccasion("")}>
+                  View all occasions
+                </button>
+              )}
+            </div>
+
+            {occasionProducts.length > 0 ? (
+              <div className="product-grid">
+                {occasionProducts.map((product) => (
+                  <article className="product-card" key={product.id}>
+                    <div
+                      className="product-image"
+                      onClick={() => onSelectProduct(product)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          onSelectProduct(product);
+                        }
+                      }}
+                    >
+                      <img
+                        src={product.image || product.images?.[0] || defaultOccasionImage}
+                        alt={product.name}
+                        onError={(event) => {
+                          event.currentTarget.onerror = null;
+                          event.currentTarget.src = defaultOccasionImage;
+                        }}
+                      />
+
+                      {!product.inStock && (
+                        <span className="stock-tag">OUT OF STOCK</span>
+                      )}
+
+                      <button
+                        className={`wishlist-button ${wishlist.includes(product.id) ? "liked" : ""}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggleWishlist(product.id);
+                        }}
+                        aria-label="Toggle wishlist"
+                      >
+                        <Heart
+                          size={19}
+                          fill={wishlist.includes(product.id) ? "currentColor" : "none"}
+                        />
+                      </button>
+
+                      <button
+                        className="quick-add"
+                        disabled={!product.inStock}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          addToCart(product);
+                        }}
+                      >
+                        {product.inStock ? (
+                          <>
+                            <Plus size={17} /> Add to bag
+                          </>
+                        ) : "Out of stock"}
+                      </button>
+                    </div>
+
+                    <div className="product-details">
+                      <span className="product-category">{product.category}</span>
+
+                      <h3
+                        onClick={() => onSelectProduct(product)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") onSelectProduct(product);
+                        }}
+                      >
+                        {product.name}
+                      </h3>
+
+                      <p>{product.description}</p>
+
+                      <div className="price-row">
+                        <span className="price">
+                          ₹{Number(product.price || 0).toLocaleString("en-IN")}
+                        </span>
+                        {product.oldPrice && (
+                          <span className="old-price">
+                            ₹{Number(product.oldPrice).toLocaleString("en-IN")}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="empty-products">
+                <Flower2 size={35} />
+                <h3>No products for this occasion yet.</h3>
+                <p>Assign products to this occasion from the Admin Dashboard.</p>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+    </main>
+  );
+}
+
+// OUR STORY PAGE
+
+function StoryPage({ onExploreFlowers }) {
+  return (
+    <main className="story-page">
+      <section className="story-page-hero">
+        <div className="story-page-hero-content">
+          <span className="eyebrow">THE HEART BEHIND FLEURÉ</span>
+          <h1>Every flower has a story. <em>Here's ours.</em></h1>
+          <p>
+            A little flower boutique built around thoughtful gestures,
+            meaningful moments and the beauty of nature.
+          </p>
+          <button className="primary-button" onClick={onExploreFlowers}>
+            Explore our flowers <ArrowRight size={17} />
+          </button>
+        </div>
+
+        <div className="story-page-hero-image">
+          <img
+            src="https://images.unsplash.com/photo-1487530811176-3780de880c2d?w=1200"
+            alt="A carefully arranged bouquet of flowers"
+          />
+        </div>
+      </section>
+
+      <section className="story-page-intro">
+        <span className="eyebrow">A NOTE FROM OUR STUDIO</span>
+        <h2>More than flowers, <em>it's a feeling.</em></h2>
+        <p>
+          At FLEURÉ, we believe flowers are more than beautiful things.
+          They are a way to say thank you, celebrate love, bring comfort
+          and make ordinary days feel special.
+        </p>
+        <p>
+          Every arrangement is chosen with care and presented with
+          attention to the little details that make gifting meaningful.
+        </p>
+      </section>
+
+      <section className="story-page-values">
+        <div className="story-value">
+          <Flower2 size={30} />
+          <h3>Thoughtful by nature</h3>
+          <p>We believe every bouquet should carry a feeling and a purpose.</p>
+        </div>
+        <div className="story-value">
+          <Heart size={30} />
+          <h3>Made with care</h3>
+          <p>Every detail matters, from choosing the blooms to the final ribbon.</p>
+        </div>
+        <div className="story-value">
+          <Gift size={30} />
+          <h3>Moments that matter</h3>
+          <p>We help make celebrations, surprises and everyday gestures memorable.</p>
+        </div>
+      </section>
+
+      <section className="story-page-cta">
+        <span className="eyebrow">LET SOMETHING BEAUTIFUL BLOOM</span>
+        <h2>Find the flowers that <em>say it all.</em></h2>
+        <button className="primary-button" onClick={onExploreFlowers}>
+          Discover our collection <ArrowRight size={17} />
+        </button>
+      </section>
+    </main>
+  );
+}
+
+// CONTACT PAGE
+
+function ContactPage() {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: ""
+  });
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    const emailBody = [
+      `Name: ${form.name}`,
+      `Email: ${form.email}`,
+      "",
+      form.message
+    ].join("\n");
+
+    const mailto = `mailto:hello@fleure.com?subject=${encodeURIComponent(
+      form.subject || "FLEURÉ website enquiry"
+    )}&body=${encodeURIComponent(emailBody)}`;
+
+    window.location.href = mailto;
+  }
+
+  return (
+    <main className="contact-page">
+      <section className="contact-page-hero">
+        <span className="eyebrow">WE'RE HERE FOR YOU</span>
+        <h1>Let's have a <em>little chat.</em></h1>
+        <p>
+          Questions about an order, a bouquet or a special occasion?
+          We'd be happy to hear from you.
+        </p>
+      </section>
+
+      <section className="contact-page-content">
+        <div className="contact-information">
+          <span className="eyebrow">GET IN TOUCH</span>
+          <h2>We'd love to <em>hear from you.</em></h2>
+          <p>
+            Whether you need help choosing flowers or have a question
+            about our collection, get in touch with our team.
+          </p>
+
+          <div className="contact-information-item">
+            <span className="contact-icon"><UserRound size={20} /></span>
+            <div>
+              <h3>Email us</h3>
+              <a href="mailto:hello@fleure.com">hello@fleure.com</a>
+            </div>
+          </div>
+
+          <div className="contact-information-item">
+            <span className="contact-icon"><Truck size={20} /></span>
+            <div>
+              <h3>Customer support hours</h3>
+              <p>Monday – Saturday</p>
+              <p>9 AM – 7 PM</p>
+            </div>
+          </div>
+
+          <div className="contact-information-note">
+            <Flower2 size={22} />
+            <p>Every message matters to us. Thank you for choosing FLEURÉ.</p>
+          </div>
+        </div>
+
+        <form className="contact-form" onSubmit={handleSubmit}>
+          <h2>Send us a message</h2>
+          <p>
+            Fill in the details below and your email app will open
+            with your message ready to send.
+          </p>
+
+          <label htmlFor="contact-name">Your name</label>
+          <input
+            id="contact-name"
+            type="text"
+            placeholder="Enter your name"
+            value={form.name}
+            onChange={(event) =>
+              setForm({ ...form, name: event.target.value })
+            }
+            required
+          />
+
+          <label htmlFor="contact-email">Email address</label>
+          <input
+            id="contact-email"
+            type="email"
+            placeholder="Enter your email"
+            value={form.email}
+            onChange={(event) =>
+              setForm({ ...form, email: event.target.value })
+            }
+            required
+          />
+
+          <label htmlFor="contact-subject">Subject</label>
+          <input
+            id="contact-subject"
+            type="text"
+            placeholder="What is this regarding?"
+            value={form.subject}
+            onChange={(event) =>
+              setForm({ ...form, subject: event.target.value })
+            }
+            required
+          />
+
+          <label htmlFor="contact-message">Your message</label>
+          <textarea
+            id="contact-message"
+            rows="5"
+            placeholder="Write your message here..."
+            value={form.message}
+            onChange={(event) =>
+              setForm({ ...form, message: event.target.value })
+            }
+            required
+          />
+
+          <button type="submit" className="primary-button">
+            Prepare email <ArrowRight size={17} />
+          </button>
+        </form>
+      </section>
+    </main>
+  );
+}
+
+// MAIN APP
+
 function App() {
   // FIREBASE PRODUCTS
 
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productError, setProductError] = useState("");
+
+  // PAGE STATES
+
   const [showFlowersPage, setShowFlowersPage] = useState(false);
+  const [showOccasionsPage, setShowOccasionsPage] = useState(false);
+  const [selectedOccasion, setSelectedOccasion] = useState("");
+  const [showStoryPage, setShowStoryPage] = useState(false);
+  const [showContactPage, setShowContactPage] = useState(false);
 
   // SHOPPING STATES
 
   const [cart, setCart] = useState([]);
   const [wishlist, setWishlist] = useState([]);
+  const [wishlistLoadedFor, setWishlistLoadedFor] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -120,11 +599,79 @@ function App() {
     .filter((product) => product.showOnHome === true)
     .slice(0, 8);
 
-  // SCROLL TO HOMEPAGE PRODUCTS
+  // GET OCCASIONS FROM FIRESTORE PRODUCTS
+
+  const availableOccasions = [
+    ...new Set(
+      products.flatMap((product) =>
+        Array.isArray(product.occasions)
+          ? product.occasions
+          : []
+      )
+    )
+  ];
+
+  // OPEN OCCASION PAGE
+
+  function openOccasionPage(occasion = "") {
+    setSelectedProduct(null);
+    setShowFlowersPage(false);
+    setShowOccasionsPage(true);
+    setShowStoryPage(false);
+    setShowContactPage(false);
+    setSelectedOccasion(occasion);
+    setMenuOpen(false);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  // OPEN OUR STORY PAGE
+
+  function openStoryPage() {
+    setSelectedProduct(null);
+    setShowFlowersPage(false);
+    setShowOccasionsPage(false);
+    setShowContactPage(false);
+    setShowStoryPage(true);
+    setSelectedOccasion("");
+    setMenuOpen(false);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  // OPEN CONTACT PAGE
+
+  function openContactPage() {
+    setSelectedProduct(null);
+    setShowFlowersPage(false);
+    setShowOccasionsPage(false);
+    setShowStoryPage(false);
+    setShowContactPage(true);
+    setSelectedOccasion("");
+    setMenuOpen(false);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  // RETURN TO HOMEPAGE PRODUCTS
 
   const scrollToProducts = () => {
     setSelectedProduct(null);
     setShowFlowersPage(false);
+    setShowOccasionsPage(false);
+    setShowStoryPage(false);
+    setShowContactPage(false);
+    setSelectedOccasion("");
+    setMenuOpen(false);
 
     setTimeout(() => {
       document.getElementById("bestsellers")?.scrollIntoView({
@@ -146,74 +693,121 @@ function App() {
 
   // VERIFY FIREBASE AUTHENTICATION
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        setAdminUser(null);
-        setCustomerUser(null);
-        setShowCustomerDashboard(false);
-        setAuthChecked(true);
-        return;
-      }
+// VERIFY FIREBASE AUTHENTICATION
 
-      try {
-        const token = await getIdTokenResult(user);
-
-        if (token.claims.admin === true) {
-          setAdminUser(user);
-          setCustomerUser(null);
-          setShowCustomerDashboard(false);
-        } else {
-          setAdminUser(null);
-          setCustomerUser(user);
-          setShowCustomerDashboard(true);
-        }
-      } catch (error) {
-        console.error("Authentication verification failed:", error);
-
-        setAdminUser(null);
-        setCustomerUser(null);
-        setShowCustomerDashboard(false);
-      } finally {
-        setAuthChecked(true);
-      }
-    });
-
-    return unsubscribe;
-  }, []);
-
-  // LOAD PRODUCTS FROM FIRESTORE
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadProducts() {
-      try {
-        const data = await getProducts();
-
-        if (active) {
-          setProducts(data);
-          setProductError("");
-        }
-      } catch (error) {
-        console.error("Error loading products:", error);
-
-        if (active) {
-          setProductError("Unable to load products. Please try again.");
-        }
-      } finally {
-        if (active) {
-          setProductsLoading(false);
-        }
-      }
+useEffect(() => {
+  const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      setAdminUser(null);
+      setCustomerUser(null);
+      setShowCustomerDashboard(false);
+      setWishlist([]);
+      setWishlistLoadedFor(null);
+      setAuthChecked(true);
+      return;
     }
 
-    loadProducts();
+    try {
+      const token = await getIdTokenResult(user);
 
-    return () => {
-      active = false;
-    };
-  }, []);
+      if (token.claims.admin === true) {
+        setAdminUser(user);
+        setCustomerUser(null);
+        setShowCustomerDashboard(false);
+        setWishlist([]);
+        setWishlistLoadedFor(null);
+      } else {
+        // LOAD THIS CUSTOMER'S WISHLIST
+        const storageKey = `fleureWishlist_${user.uid}`;
+
+        try {
+          const savedWishlist = JSON.parse(
+            localStorage.getItem(storageKey) || "[]"
+          );
+
+          setWishlist(
+            Array.isArray(savedWishlist) ? savedWishlist : []
+          );
+        } catch (error) {
+          console.error("Unable to load wishlist:", error);
+          setWishlist([]);
+        }
+
+        setWishlistLoadedFor(user.uid);
+        setAdminUser(null);
+        setCustomerUser(user);
+        setShowCustomerDashboard(true);
+      }
+    } catch (error) {
+      console.error("Authentication verification failed:", error);
+
+      setAdminUser(null);
+      setCustomerUser(null);
+      setShowCustomerDashboard(false);
+      setWishlist([]);
+      setWishlistLoadedFor(null);
+    } finally {
+      setAuthChecked(true);
+    }
+  });
+
+  return unsubscribe;
+}, []);
+
+ 
+
+// SAVE CUSTOMER WISHLIST
+
+      useEffect(() => {
+        if (
+          !customerUser?.uid ||
+          wishlistLoadedFor !== customerUser.uid
+        ) {
+          return;
+        }
+
+        try {
+          localStorage.setItem(
+            `fleureWishlist_${customerUser.uid}`,
+            JSON.stringify(wishlist)
+          );
+        } catch (error) {
+          console.error("Unable to save wishlist:", error);
+        }
+      }, [wishlist, customerUser?.uid, wishlistLoadedFor]);
+
+        // LOAD PRODUCTS FROM FIRESTORE
+
+        useEffect(() => {
+          let active = true;
+
+          async function loadProducts() {
+            try {
+              const data = await getProducts();
+
+              if (active) {
+                setProducts(data);
+                setProductError("");
+              }
+            } catch (error) {
+              console.error("Error loading products:", error);
+
+              if (active) {
+                setProductError("Unable to load products. Please try again.");
+              }
+            } finally {
+              if (active) {
+                setProductsLoading(false);
+              }
+            }
+          }
+
+          loadProducts();
+
+          return () => {
+            active = false;
+          };
+        }, []);
 
   // CLOSE POPUPS WITH ESCAPE
 
@@ -293,6 +887,10 @@ function App() {
   function selectCategory() {
     setSelectedProduct(null);
     setShowFlowersPage(true);
+    setShowOccasionsPage(false);
+    setShowStoryPage(false);
+    setShowContactPage(false);
+    setSelectedOccasion("");
     setMenuOpen(false);
 
     window.scrollTo({
@@ -306,6 +904,9 @@ function App() {
   function openProductDetails(product) {
     setSelectedProduct(product);
     setShowFlowersPage(false);
+    setShowOccasionsPage(false);
+    setShowStoryPage(false);
+    setShowContactPage(false);
     setMenuOpen(false);
     setCartOpen(false);
 
@@ -410,8 +1011,6 @@ function App() {
         user={adminUser}
         onLogout={async () => {
           try {
-            // Reload products after admin changes
-
             const updatedProducts = await getProducts();
 
             setProducts(updatedProducts);
@@ -448,18 +1047,28 @@ function App() {
   // CUSTOMER DASHBOARD
 
   if (customerUser && showCustomerDashboard) {
-    return (
-      <CustomerDashboard
-        user={customerUser}
-        onLogout={async () => {
-          await signOut(auth);
-          setCustomerUser(null);
-          setShowCustomerDashboard(false);
-        }}
-        onContinueShopping={continueShopping}
-      />
-    );
-  }
+  return (
+    <CustomerDashboard
+      user={customerUser}
+      products={products}
+      wishlist={wishlist}
+      onToggleWishlist={toggleWishlist}
+      onRemoveWishlist={(id) => {
+        setWishlist((current) =>
+          current.filter((item) => item !== id)
+        );
+      }}
+      onLogout={async () => {
+        await signOut(auth);
+        setCustomerUser(null);
+        setShowCustomerDashboard(false);
+        setWishlist([]);
+        setWishlistLoadedFor(null);
+      }}
+      onContinueShopping={continueShopping}
+    />
+  );
+}
 
   return (
     <div className="store">
@@ -469,7 +1078,6 @@ function App() {
       <div className="announcement">
         <Leaf size={14} />
         <span>Beautiful blooms, delivered with love.</span>
-
         <span className="announcement-extra">
           Complimentary greeting card with every order
         </span>
@@ -487,13 +1095,15 @@ function App() {
           {menuOpen ? <X /> : <Menu />}
         </button>
 
+        {/* BRAND / HOME */}
+
         <a
           href="#home"
           className="brand"
-          onClick={() => {
-            setSelectedProduct(null);
-            setShowFlowersPage(false);
-            setMenuOpen(false);
+          onClick={(event) => {
+            event.preventDefault();
+            scrollToProducts();
+            window.scrollTo({ top: 0, behavior: "smooth" });
           }}
         >
           <span className="brand-name">FLEURÉ.</span>
@@ -502,62 +1112,68 @@ function App() {
 
         <nav className={menuOpen ? "nav-links active" : "nav-links"}>
 
+          {/* HOME */}
+
           <a
             href="#home"
-            onClick={() => {
+            onClick={(event) => {
+              event.preventDefault();
               setSelectedProduct(null);
               setShowFlowersPage(false);
+              setShowOccasionsPage(false);
+              setShowStoryPage(false);
+              setShowContactPage(false);
+              setSelectedOccasion("");
               setMenuOpen(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
             Home
           </a>
 
+          {/* FLOWERS */}
+
           <a
             href="#flowers"
             onClick={(event) => {
               event.preventDefault();
-              setSelectedProduct(null);
-              setShowFlowersPage(true);
-              setMenuOpen(false);
-
-              window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-              });
+              selectCategory();
             }}
           >
             Flowers
           </a>
 
+          {/* OCCASIONS */}
+
           <a
             href="#occasions"
-            onClick={() => {
-              setSelectedProduct(null);
-              setShowFlowersPage(false);
-              setMenuOpen(false);
+            onClick={(event) => {
+              event.preventDefault();
+              openOccasionPage();
             }}
           >
             Occasions
           </a>
 
+          {/* OUR STORY */}
+
           <a
-            href="#about"
-            onClick={() => {
-              setSelectedProduct(null);
-              setShowFlowersPage(false);
-              setMenuOpen(false);
+            href="#story"
+            onClick={(event) => {
+              event.preventDefault();
+              openStoryPage();
             }}
           >
             Our Story
           </a>
 
+          {/* CONTACT */}
+
           <a
-            href="#footer"
-            onClick={() => {
-              setSelectedProduct(null);
-              setShowFlowersPage(false);
-              setMenuOpen(false);
+            href="#contact"
+            onClick={(event) => {
+              event.preventDefault();
+              openContactPage();
             }}
           >
             Contact
@@ -685,9 +1301,27 @@ function App() {
           wishlist={wishlist}
           onSelectProduct={openProductDetails}
         />
+      ) : showOccasionsPage ? (
+        <OccasionPage
+          products={products}
+          productsLoading={productsLoading}
+          productError={productError}
+          selectedOccasion={selectedOccasion}
+          onSelectOccasion={setSelectedOccasion}
+          onSelectProduct={openProductDetails}
+          addToCart={addToCart}
+          toggleWishlist={toggleWishlist}
+          wishlist={wishlist}
+        />
+      ) : showStoryPage ? (
+        <StoryPage onExploreFlowers={scrollToProducts} />
+      ) : showContactPage ? (
+        <ContactPage />
       ) : (
-
         <main>
+
+          {/* HOMEPAGE CONTINUES IN PART 4 */}
+
 
           {/* HERO SECTION */}
 
@@ -794,8 +1428,7 @@ function App() {
                   className="slide-arrow slide-prev"
                   onClick={() =>
                     setActiveSlide(
-                      (prev) =>
-                        (prev - 1 + categories.length) % categories.length
+                      (prev) => (prev - 1 + categories.length) % categories.length
                     )
                   }
                   aria-label="Previous category"
@@ -844,15 +1477,7 @@ function App() {
 
               <button
                 className="text-button"
-                onClick={() => {
-                  setShowFlowersPage(true);
-                  setMenuOpen(false);
-
-                  window.scrollTo({
-                    top: 0,
-                    behavior: "smooth"
-                  });
-                }}
+                onClick={selectCategory}
               >
                 View all flowers <ArrowRight size={17} />
               </button>
@@ -897,7 +1522,10 @@ function App() {
                       }}
                     >
 
-                      <img src={product.image} alt={product.name} />
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                      />
 
                       <span className="product-tag">FLEURÉ PICK</span>
 
@@ -995,7 +1623,7 @@ function App() {
             </div>
           </section>
 
-          {/* OUR STORY */}
+          {/* OUR STORY SECTION ON HOMEPAGE */}
 
           <section className="story-section" id="about">
 
@@ -1025,14 +1653,18 @@ function App() {
                 From the first petal to the final ribbon, every detail matters.
               </p>
 
-              <a href="#collections" className="story-link">
-                Discover our collection <ArrowRight size={17} />
-              </a>
+              <button
+                type="button"
+                className="story-link"
+                onClick={openStoryPage}
+              >
+                Read our story <ArrowRight size={17} />
+              </button>
 
             </div>
           </section>
 
-          {/* OCCASIONS */}
+          {/* HOMEPAGE OCCASIONS */}
 
           <section className="section occasions-section" id="occasions">
 
@@ -1041,41 +1673,64 @@ function App() {
               <h2>Make every occasion <em>special.</em></h2>
             </div>
 
-            <div className="occasion-grid">
+            {productsLoading ? (
+              <div className="empty-products">
+                <Flower2 size={30} />
+                <p>Loading occasions...</p>
+              </div>
+            ) : availableOccasions.length > 0 ? (
+              <div className="occasion-grid">
 
-              <a href="#collections" className="occasion-card reveal reveal-up">
-                <img
-                  src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=700"
-                  alt="Romantic flowers"
-                />
-                <span>Love & Romance</span>
-              </a>
+                {availableOccasions.slice(0, 6).map((occasion, index) => (
+                  <button
+                    type="button"
+                    key={occasion}
+                    className="occasion-card reveal reveal-up"
+                    style={{
+                      transitionDelay: `${index * 120}ms`,
+                      border: "none",
+                      padding: 0,
+                      cursor: "pointer",
+                      background: "transparent"
+                    }}
+                    onClick={() => openOccasionPage(occasion)}
+                  >
+                    <img
+                      src={occasionImages[occasion] || defaultOccasionImage}
+                      alt={`${occasion} celebration`}
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = defaultOccasionImage;
+                      }}
+                    />
 
-              <a
-                href="#collections"
-                className="occasion-card reveal reveal-up"
-                style={{ transitionDelay: "120ms" }}
-              >
-                <img
-                  src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=700"
-                  alt="Birthday flowers"
-                />
-                <span>Birthday Blooms</span>
-              </a>
+                    <span>{occasion}</span>
+                  </button>
+                ))}
 
-              <a
-                href="#collections"
-                className="occasion-card reveal reveal-up"
-                style={{ transitionDelay: "240ms" }}
-              >
-                <img
-                  src="https://images.unsplash.com/photo-1520763185298-1b434c91910f?w=700"
-                  alt="Celebration flowers"
-                />
-                <span>Little Celebrations</span>
-              </a>
+              </div>
+            ) : (
+              <div className="empty-products">
+                <Flower2 size={30} />
+                <h3>Occasions are coming soon.</h3>
+                <p>
+                  Assign occasions to your products from the Admin Dashboard
+                  to display them here.
+                </p>
+              </div>
+            )}
 
-            </div>
+            {availableOccasions.length > 0 && (
+              <div style={{ textAlign: "center", marginTop: "30px" }}>
+                <button
+                  className="text-button"
+                  onClick={() => openOccasionPage()}
+                >
+                  Explore all occasions <ArrowRight size={17} />
+                </button>
+              </div>
+            )}
+
           </section>
 
           {/* NEWSLETTER */}
@@ -1138,18 +1793,82 @@ function App() {
 
           <div>
             <h4>EXPLORE</h4>
-            <a href="#home">Home</a>
-            <a href="#collections">All Flowers</a>
-            <a href="#occasions">Occasions</a>
-            <a href="#about">Our Story</a>
+
+            <button
+              type="button"
+              className="footer-link"
+              onClick={() => {
+                setSelectedProduct(null);
+                setShowFlowersPage(false);
+                setShowOccasionsPage(false);
+                setShowStoryPage(false);
+                setShowContactPage(false);
+                setSelectedOccasion("");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              Home
+            </button>
+
+            <button
+              type="button"
+              className="footer-link"
+              onClick={selectCategory}
+            >
+              All Flowers
+            </button>
+
+            <button
+              type="button"
+              className="footer-link"
+              onClick={() => openOccasionPage()}
+            >
+              Occasions
+            </button>
+
+            <button
+              type="button"
+              className="footer-link"
+              onClick={openStoryPage}
+            >
+              Our Story
+            </button>
           </div>
 
           <div>
             <h4>HELP</h4>
-            <a href="#footer">Contact Us</a>
-            <a href="#footer">Delivery Information</a>
-            <a href="#footer">Returns & Refunds</a>
-            <a href="#footer">FAQs</a>
+
+            <button
+              type="button"
+              className="footer-link"
+              onClick={openContactPage}
+            >
+              Contact Us
+            </button>
+
+            <button
+              type="button"
+              className="footer-link"
+              onClick={openContactPage}
+            >
+              Delivery Information
+            </button>
+
+            <button
+              type="button"
+              className="footer-link"
+              onClick={openContactPage}
+            >
+              Returns & Refunds
+            </button>
+
+            <button
+              type="button"
+              className="footer-link"
+              onClick={openContactPage}
+            >
+              FAQs
+            </button>
           </div>
 
           <div>
@@ -1201,7 +1920,10 @@ function App() {
 
                 <button
                   className="primary-button"
-                  onClick={() => setCartOpen(false)}
+                  onClick={() => {
+                    setCartOpen(false);
+                    selectCategory();
+                  }}
                 >
                   Explore flowers
                 </button>

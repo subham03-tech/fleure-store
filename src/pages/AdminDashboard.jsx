@@ -16,7 +16,8 @@ import {
   ImagePlus,
   XCircle,
   RefreshCw,
-  Home
+  Home,
+  CalendarHeart
 } from "lucide-react";
 
 import {
@@ -25,6 +26,18 @@ import {
   updateProduct,
   deleteProduct
 } from "../productService";
+
+// OCCASIONS AVAILABLE IN THE STORE
+const availableOccasions = [
+  "Birthday",
+  "Anniversary",
+  "Love & Romance",
+  "Wedding",
+  "Congratulations",
+  "Mother's Day",
+  "Thank You",
+  "Get Well Soon"
+];
 
 export default function AdminDashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState("Overview");
@@ -52,7 +65,8 @@ export default function AdminDashboard({ user, onLogout }) {
     image2: "",
     image3: "",
     inStock: true,
-    showOnHome: false
+    showOnHome: false,
+    occasions: []
   };
 
   const [formData, setFormData] = useState(initialForm);
@@ -121,10 +135,24 @@ export default function AdminDashboard({ user, onLogout }) {
     }));
   }
 
+  // MULTIPLE OCCASION SELECTION
+  function handleOccasionChange(occasion) {
+    setFormData((current) => {
+      const alreadySelected = current.occasions.includes(occasion);
+
+      return {
+        ...current,
+        occasions: alreadySelected
+          ? current.occasions.filter((item) => item !== occasion)
+          : [...current.occasions, occasion]
+      };
+    });
+  }
+
   // OPEN ADD FORM
   function openAddForm() {
     setEditingProduct(null);
-    setFormData(initialForm);
+    setFormData({ ...initialForm, occasions: [] });
     setError("");
     setShowForm(true);
   }
@@ -146,7 +174,10 @@ export default function AdminDashboard({ user, onLogout }) {
       image2: product.images?.[1] || "",
       image3: product.images?.[2] || "",
       inStock: product.inStock ?? true,
-      showOnHome: product.showOnHome ?? false
+      showOnHome: product.showOnHome ?? false,
+      occasions: Array.isArray(product.occasions)
+        ? product.occasions
+        : []
     });
 
     setError("");
@@ -219,7 +250,9 @@ export default function AdminDashboard({ user, onLogout }) {
       sizes: formData.sizes
         .split(",")
         .map((item) => item.trim())
-        .filter(Boolean)
+        .filter(Boolean),
+
+      occasions: formData.occasions
     };
 
     // FORM-ONLY FIELDS
@@ -240,7 +273,7 @@ export default function AdminDashboard({ user, onLogout }) {
 
       setShowForm(false);
       setEditingProduct(null);
-      setFormData(initialForm);
+      setFormData({ ...initialForm, occasions: [] });
 
       alert(
         editingProduct
@@ -290,7 +323,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 1799,
         description: "A romantic bouquet of soft pink roses.",
         colors: ["Pink"],
-        sizes: ["Medium", "Large"]
+        sizes: ["Medium", "Large"],
+        occasions: ["Anniversary", "Love & Romance"]
       },
       {
         name: "Classic Red Roses",
@@ -300,7 +334,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 1599,
         description: "Classic red roses for unforgettable moments.",
         colors: ["Red"],
-        sizes: ["Small", "Medium", "Large"]
+        sizes: ["Small", "Medium", "Large"],
+        occasions: ["Birthday", "Anniversary", "Love & Romance"]
       },
       {
         name: "Pure White Lilies",
@@ -310,7 +345,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 2199,
         description: "Elegant white lilies with a graceful finish.",
         colors: ["White"],
-        sizes: ["Medium", "Large"]
+        sizes: ["Medium", "Large"],
+        occasions: ["Wedding", "Thank You"]
       },
       {
         name: "Golden Sunshine",
@@ -320,7 +356,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 1199,
         description: "Bright sunflowers to bring happiness.",
         colors: ["Yellow"],
-        sizes: ["Small", "Medium"]
+        sizes: ["Small", "Medium"],
+        occasions: ["Birthday", "Congratulations", "Get Well Soon"]
       },
       {
         name: "Purple Orchid Elegance",
@@ -330,7 +367,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 2599,
         description: "Premium purple orchids for a luxurious gift.",
         colors: ["Purple"],
-        sizes: ["Medium", "Large"]
+        sizes: ["Medium", "Large"],
+        occasions: ["Anniversary", "Wedding"]
       },
       {
         name: "Tulip Love Story",
@@ -340,7 +378,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 1999,
         description: "A colourful arrangement of fresh tulips.",
         colors: ["Pink", "Yellow"],
-        sizes: ["Medium", "Large"]
+        sizes: ["Medium", "Large"],
+        occasions: ["Birthday", "Love & Romance"]
       },
       {
         name: "Pastel Dream Bouquet",
@@ -350,7 +389,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 2399,
         description: "A dreamy mix of soft pastel flowers.",
         colors: ["Pink", "White", "Peach"],
-        sizes: ["Medium", "Large"]
+        sizes: ["Medium", "Large"],
+        occasions: ["Wedding", "Birthday", "Anniversary"]
       },
       {
         name: "Sunset Gerberas",
@@ -360,7 +400,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 1099,
         description: "Vibrant gerberas inspired by sunset colours.",
         colors: ["Orange", "Yellow"],
-        sizes: ["Small", "Medium"]
+        sizes: ["Small", "Medium"],
+        occasions: ["Birthday", "Congratulations"]
       },
       {
         name: "Sweet Carnation Wishes",
@@ -370,7 +411,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 1399,
         description: "Soft carnations arranged for a thoughtful gift.",
         colors: ["Pink", "White"],
-        sizes: ["Medium", "Large"]
+        sizes: ["Medium", "Large"],
+        occasions: ["Mother's Day", "Thank You"]
       },
       {
         name: "Royal Rose Box",
@@ -380,7 +422,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 2899,
         description: "A premium rose arrangement in a gift box.",
         colors: ["Red"],
-        sizes: ["Large"]
+        sizes: ["Large"],
+        occasions: ["Anniversary", "Love & Romance"]
       },
       {
         name: "Lavender Lily Charm",
@@ -390,7 +433,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 2099,
         description: "Beautiful lilies in calming lavender tones.",
         colors: ["Lavender", "White"],
-        sizes: ["Medium", "Large"]
+        sizes: ["Medium", "Large"],
+        occasions: ["Thank You", "Get Well Soon"]
       },
       {
         name: "Sunshine Smile Bouquet",
@@ -400,7 +444,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 1699,
         description: "A cheerful bouquet in sunny shades.",
         colors: ["Yellow", "Orange"],
-        sizes: ["Medium"]
+        sizes: ["Medium"],
+        occasions: ["Birthday", "Congratulations"]
       },
       {
         name: "Pink Orchid Luxe",
@@ -410,7 +455,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 2999,
         description: "Elegant pink orchids for special occasions.",
         colors: ["Pink"],
-        sizes: ["Large"]
+        sizes: ["Large"],
+        occasions: ["Anniversary", "Mother's Day"]
       },
       {
         name: "Peach Rose Delight",
@@ -420,7 +466,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 1899,
         description: "Delicate peach roses with a warm finish.",
         colors: ["Peach"],
-        sizes: ["Medium", "Large"]
+        sizes: ["Medium", "Large"],
+        occasions: ["Birthday", "Thank You"]
       },
       {
         name: "Tulip Garden Mix",
@@ -430,7 +477,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 2499,
         description: "A lively mix of seasonal tulips.",
         colors: ["Pink", "Purple", "Yellow"],
-        sizes: ["Large"]
+        sizes: ["Large"],
+        occasions: ["Wedding", "Birthday"]
       },
       {
         name: "White Rose Serenity",
@@ -440,7 +488,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 1799,
         description: "Pure white roses for elegant celebrations.",
         colors: ["White"],
-        sizes: ["Medium", "Large"]
+        sizes: ["Medium", "Large"],
+        occasions: ["Wedding", "Sympathy"]
       },
       {
         name: "Coral Gerbera Glow",
@@ -450,7 +499,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 1199,
         description: "Coral gerberas with a bright modern look.",
         colors: ["Coral", "Orange"],
-        sizes: ["Small", "Medium"]
+        sizes: ["Small", "Medium"],
+        occasions: ["Birthday", "Congratulations"]
       },
       {
         name: "Blossom Carnation Box",
@@ -460,7 +510,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 2199,
         description: "A lovely box filled with fresh carnations.",
         colors: ["Pink", "Red"],
-        sizes: ["Medium", "Large"]
+        sizes: ["Medium", "Large"],
+        occasions: ["Mother's Day", "Anniversary"]
       },
       {
         name: "Midnight Purple Bouquet",
@@ -470,7 +521,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 2499,
         description: "A rich arrangement of purple-toned blooms.",
         colors: ["Purple", "White"],
-        sizes: ["Large"]
+        sizes: ["Large"],
+        occasions: ["Wedding", "Anniversary"]
       },
       {
         name: "Sunny Day Sunflowers",
@@ -480,7 +532,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 1499,
         description: "Fresh sunflowers arranged in a cheerful bouquet.",
         colors: ["Yellow"],
-        sizes: ["Medium", "Large"]
+        sizes: ["Medium", "Large"],
+        occasions: ["Birthday", "Congratulations", "Get Well Soon"]
       },
       {
         name: "Forever Rose Collection",
@@ -490,7 +543,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 3299,
         description: "A premium collection of colourful roses.",
         colors: ["Red", "Pink", "White"],
-        sizes: ["Large"]
+        sizes: ["Large"],
+        occasions: ["Anniversary", "Love & Romance"]
       },
       {
         name: "Elegant Lily Basket",
@@ -500,7 +554,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 2799,
         description: "An elegant lily arrangement in a basket.",
         colors: ["White", "Pink"],
-        sizes: ["Large"]
+        sizes: ["Large"],
+        occasions: ["Wedding", "Mother's Day"]
       },
       {
         name: "Orchid Garden Basket",
@@ -510,7 +565,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 3299,
         description: "A statement basket of beautiful orchids.",
         colors: ["Purple", "Pink"],
-        sizes: ["Large"]
+        sizes: ["Large"],
+        occasions: ["Wedding", "Anniversary"]
       },
       {
         name: "Rainbow Flower Surprise",
@@ -520,7 +576,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 2099,
         description: "A colourful surprise bouquet for every occasion.",
         colors: ["Mixed"],
-        sizes: ["Medium", "Large"]
+        sizes: ["Medium", "Large"],
+        occasions: ["Birthday", "Congratulations"]
       },
       {
         name: "The Grand Celebration",
@@ -530,7 +587,8 @@ export default function AdminDashboard({ user, onLogout }) {
         oldPrice: 3999,
         description: "A grand premium arrangement for celebrations.",
         colors: ["Pink", "Red", "White"],
-        sizes: ["Large"]
+        sizes: ["Large"],
+        occasions: ["Wedding", "Anniversary", "Congratulations"]
       }
     ];
 
@@ -584,7 +642,7 @@ export default function AdminDashboard({ user, onLogout }) {
 
   // SEARCH
   const filteredProducts = products.filter((product) =>
-    `${product.name} ${product.category}`
+    `${product.name} ${product.category} ${(product.occasions || []).join(" ")}`
       .toLowerCase()
       .includes(search.toLowerCase())
   );
@@ -600,6 +658,10 @@ export default function AdminDashboard({ user, onLogout }) {
   const homepageProducts = products.filter(
     (product) => product.showOnHome
   );
+
+  const occasionAssignedProducts = products.filter(
+    (product) => product.occasions?.length > 0
+  ).length;
 
   return (
     <div className="admin-dashboard">
@@ -705,6 +767,18 @@ export default function AdminDashboard({ user, onLogout }) {
                   <p>Available Products</p>
                 </div>
 
+                <div className="admin-stat-card">
+                  <Home size={27} />
+                  <h3>{homepageProducts.length}/8</h3>
+                  <p>Homepage Products</p>
+                </div>
+
+                <div className="admin-stat-card">
+                  <CalendarHeart size={27} />
+                  <h3>{occasionAssignedProducts}</h3>
+                  <p>Products With Occasions</p>
+                </div>
+
               </div>
 
               <div className="admin-placeholder">
@@ -718,6 +792,11 @@ export default function AdminDashboard({ user, onLogout }) {
                 <p>
                   <Home size={16} /> Homepage products selected:{" "}
                   <strong>{homepageProducts.length}/8</strong>
+                </p>
+
+                <p>
+                  <CalendarHeart size={16} /> Products assigned to occasions:{" "}
+                  <strong>{occasionAssignedProducts}</strong>
                 </p>
 
                 <button onClick={() => setActiveTab("Products")}>
@@ -738,7 +817,7 @@ export default function AdminDashboard({ user, onLogout }) {
 
                   <input
                     type="text"
-                    placeholder="Search products..."
+                    placeholder="Search products or occasions..."
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                   />
@@ -834,6 +913,13 @@ export default function AdminDashboard({ user, onLogout }) {
                         <span>{product.category}</span>
                         <h3>{product.name}</h3>
                         <p>{product.description}</p>
+
+                        {product.occasions?.length > 0 && (
+                          <div className="admin-product-occasions">
+                            <strong>Occasions:</strong>
+                            <p>{product.occasions.join(" · ")}</p>
+                          </div>
+                        )}
 
                         <div className="admin-product-price">
                           ₹{Number(product.price).toLocaleString("en-IN")}
@@ -1157,6 +1243,44 @@ export default function AdminDashboard({ user, onLogout }) {
                   <small>
                     Select up to 8 products to display on your homepage.
                     Currently selected: {homepageProducts.length}/8
+                  </small>
+                </div>
+
+                {/* NEW: OCCASION SELECTION */}
+                <div className="admin-form-field admin-full-width">
+                  <label>
+                    <CalendarHeart size={17} />
+                    Select Product Occasions
+                  </label>
+
+                  <small>
+                    Select every occasion where this bouquet should appear.
+                    You can select multiple occasions.
+                  </small>
+
+                  <div className="admin-occasion-options">
+                    {availableOccasions.map((occasion) => (
+                      <label
+                        key={occasion}
+                        className={`admin-occasion-option ${
+                          formData.occasions.includes(occasion)
+                            ? "selected"
+                            : ""
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={formData.occasions.includes(occasion)}
+                          onChange={() => handleOccasionChange(occasion)}
+                        />
+
+                        <span>{occasion}</span>
+                      </label>
+                    ))}
+                  </div>
+
+                  <small>
+                    Selected: {formData.occasions.length} occasion(s)
                   </small>
                 </div>
 
