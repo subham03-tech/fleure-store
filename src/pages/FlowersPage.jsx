@@ -1,4 +1,4 @@
-
+import "./FlowersPage.css";
 import { useMemo, useState, useEffect } from "react";
 import {
   Search,
