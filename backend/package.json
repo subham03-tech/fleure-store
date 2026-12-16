@@ -7,6 +7,11 @@
     "start": "node server.js",
     "dev": "node --watch server.js"
   },
+  "overrides": {
+  "jwks-rsa": {
+    "jose": "4.15.9"
+  }
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
