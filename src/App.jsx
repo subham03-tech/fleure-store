@@ -24,6 +24,7 @@ import CustomerDashboard from "./pages/CustomerDashboard";
 import { findDeliveryArea } from "./deliveryAreas";
 import FlowersPage from "./pages/FlowersPage";
 import ProductDetailsPage from "./components/ProductDetailsPage";
+import Checkout from "./pages/Checkout";
 
 import "./App.css";
 
@@ -555,10 +556,12 @@ function App() {
   // PAGE STATES
 
   const [showFlowersPage, setShowFlowersPage] = useState(false);
+  const [showCheckout, setShowCheckout] = useState(false);
   const [showOccasionsPage, setShowOccasionsPage] = useState(false);
   const [selectedOccasion, setSelectedOccasion] = useState("");
   const [showStoryPage, setShowStoryPage] = useState(false);
   const [showContactPage, setShowContactPage] = useState(false);
+  
 
   // SHOPPING STATES
 
@@ -754,7 +757,6 @@ useEffect(() => {
   return unsubscribe;
 }, []);
 
- 
 
 // SAVE CUSTOMER WISHLIST
 
@@ -1044,20 +1046,25 @@ useEffect(() => {
     );
   }
 
-  // CUSTOMER DASHBOARD
+ // CUSTOMER DASHBOARD
 
-  if (customerUser && showCustomerDashboard) {
+if (customerUser && showCustomerDashboard) {
   return (
     <CustomerDashboard
       user={customerUser}
       products={products}
       wishlist={wishlist}
-      onToggleWishlist={toggleWishlist}
-      onRemoveWishlist={(id) => {
+
+      onRemoveFromWishlist={(id) => {
         setWishlist((current) =>
-          current.filter((item) => item !== id)
+          current.filter((item) => String(item) !== String(id))
         );
       }}
+
+      onAddToCart={(product) => {
+        addToCart(product);
+      }}
+
       onLogout={async () => {
         await signOut(auth);
         setCustomerUser(null);
@@ -1065,11 +1072,11 @@ useEffect(() => {
         setWishlist([]);
         setWishlistLoadedFor(null);
       }}
+
       onContinueShopping={continueShopping}
     />
   );
 }
-
   return (
     <div className="store">
 
@@ -1277,21 +1284,33 @@ useEffect(() => {
         </div>
       </header>
 
-      {/* PAGE CONTENT */}
+      
+          {/* PAGE CONTENT */}
 
-      {selectedProduct ? (
-        <ProductDetailsPage
-          key={selectedProduct.id}
-          product={selectedProduct}
-          addToCart={addToCart}
-          toggleWishlist={toggleWishlist}
-          wishlist={wishlist}
-          deliveryLocation={deliveryLocation}
-          onChooseLocation={openLocationPopup}
-          onBack={() => setSelectedProduct(null)}
-          onOpenCart={() => setCartOpen(true)}
-        />
-      ) : showFlowersPage ? (
+          {showCheckout ? (
+          <Checkout
+            user={customerUser}
+            cart={cart}
+            deliveryLocation={deliveryLocation}
+            onBack={() => setShowCheckout(false)}
+            onOrderSuccess={() => {
+              setCart([]);
+            }}
+          />
+          ) : selectedProduct ? (
+            <ProductDetailsPage
+              key={selectedProduct.id}
+              product={selectedProduct}
+              addToCart={addToCart}
+              toggleWishlist={toggleWishlist}
+              wishlist={wishlist}
+              deliveryLocation={deliveryLocation}
+              onChooseLocation={openLocationPopup}
+              onBack={() => setSelectedProduct(null)}
+              onOpenCart={() => setCartOpen(true)}
+            />
+          ) : showFlowersPage ? (
+
         <FlowersPage
           products={products}
           productsLoading={productsLoading}
@@ -1982,14 +2001,20 @@ useEffect(() => {
 
                   <p>Delivery charges calculated at checkout.</p>
 
-                  <button
-                    className="primary-button checkout-button"
-                    onClick={() =>
-                      alert("Checkout will be connected in the next development step.")
-                    }
-                  >
-                    Proceed to checkout <ArrowRight size={17} />
-                  </button>
+                 
+              <button
+                className="primary-button checkout-button"
+                onClick={() => {
+                  setCartOpen(false);
+                  setShowCheckout(true);
+                  window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                  });
+                }}
+              >
+                Proceed to checkout <ArrowRight size={17} />
+              </button>
 
                 </div>
               </>
