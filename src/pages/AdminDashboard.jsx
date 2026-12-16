@@ -41,6 +41,16 @@ const availableOccasions = [
   "Get Well Soon"
 ];
 
+const orderStatuses = [
+  "Payment Pending",
+  "Order Placed",
+  "Order Confirmed",
+  "Preparing",
+  "Out for Delivery",
+  "Delivered",
+  "Cancelled"
+];
+
 const initialForm = {
   name: "",
   category: "Roses",
@@ -344,7 +354,7 @@ export default function AdminDashboard({ user, onLogout }) {
   const [orders, setOrders] = useState([]);
 
   const [loading, setLoading] = useState(true);
-  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersLoading, setOrdersLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const [error, setError] = useState("");
@@ -355,6 +365,10 @@ export default function AdminDashboard({ user, onLogout }) {
   const [showForm, setShowForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [search, setSearch] = useState("");
+
+  // NEW: Order search and filter states
+  const [orderSearch, setOrderSearch] = useState("");
+  const [orderStatusFilter, setOrderStatusFilter] = useState("All");
 
   const [formData, setFormData] = useState(initialForm);
 
@@ -397,61 +411,59 @@ export default function AdminDashboard({ user, onLogout }) {
     }
   }
 
-  
-// LOAD PRODUCTS AND ORDERS INDEPENDENTLY
-useEffect(() => {
-  let ignore = false;
+  // LOAD PRODUCTS AND ORDERS INDEPENDENTLY
+  useEffect(() => {
+    let ignore = false;
 
-  async function fetchProducts() {
-    try {
-      const data = await getProducts();
+    async function fetchProducts() {
+      try {
+        const data = await getProducts();
 
-      if (!ignore) {
-        setProducts(data);
-        setError("");
-      }
-    } catch (err) {
-      console.error("Product loading error:", err);
+        if (!ignore) {
+          setProducts(data);
+          setError("");
+        }
+      } catch (err) {
+        console.error("Product loading error:", err);
 
-      if (!ignore) {
-        setError("Unable to load products. Check Firebase permissions.");
-      }
-    } finally {
-      if (!ignore) {
-        setLoading(false);
-      }
-    }
-  }
-
-  async function fetchOrders() {
-    try {
-      const data = await getOrders();
-
-      if (!ignore) {
-        setOrders(data);
-        setOrdersError("");
-      }
-    } catch (err) {
-      console.error("Order loading error:", err);
-
-      if (!ignore) {
-        setOrdersError("Unable to load orders. Check Firebase permissions.");
-      }
-    } finally {
-      if (!ignore) {
-        setOrdersLoading(false);
+        if (!ignore) {
+          setError("Unable to load products. Check Firebase permissions.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
       }
     }
-  }
 
-  fetchProducts();
-  fetchOrders();
+    async function fetchOrders() {
+      try {
+        const data = await getOrders();
 
-  return () => {
-    ignore = true;
-  };
-}, []);
+        if (!ignore) {
+          setOrders(data);
+          setOrdersError("");
+        }
+      } catch (err) {
+        console.error("Order loading error:", err);
 
+        if (!ignore) {
+          setOrdersError("Unable to load orders. Check Firebase permissions.");
+        }
+      } finally {
+        if (!ignore) {
+          setOrdersLoading(false);
+        }
+      }
+    }
+
+    fetchProducts();
+    fetchOrders();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   // FORM INPUT
   function handleChange(event) {
@@ -737,6 +749,33 @@ useEffect(() => {
       .includes(search.toLowerCase())
   );
 
+  // NEW: FILTER ORDERS
+  const filteredOrders = orders.filter((order) => {
+    const query = orderSearch.trim().toLowerCase();
+    const customer = order.customer || {};
+
+    const searchableValues = [
+      order.id,
+      customer.name,
+      customer.email,
+      customer.phone
+    ];
+
+    const matchesSearch =
+      !query ||
+      searchableValues.some((value) =>
+        String(value || "").toLowerCase().includes(query)
+      );
+
+    const status = order.orderStatus || "Order Placed";
+
+    const matchesStatus =
+      orderStatusFilter === "All" ||
+      status === orderStatusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
   // DASHBOARD COUNTS
   const totalProducts = products.length;
 
@@ -755,6 +794,22 @@ useEffect(() => {
   ).length;
 
   const totalOrders = orders.length;
+
+  const pendingOrders = orders.filter((order) =>
+    ["Payment Pending", "Order Placed"].includes(
+      order.orderStatus || "Order Placed"
+    )
+  ).length;
+
+  const processingOrders = orders.filter((order) =>
+    ["Order Confirmed", "Preparing", "Out for Delivery"].includes(
+      order.orderStatus
+    )
+  ).length;
+
+  const deliveredOrders = orders.filter(
+    (order) => order.orderStatus === "Delivered"
+  ).length;
 
   const totalCustomers = new Set(
     orders
@@ -1037,6 +1092,7 @@ useEffect(() => {
           {/* ORDERS */}
           {activeTab === "Orders" && (
             <div className="admin-orders">
+
               <div className="admin-products-toolbar">
                 <div>
                   <h2>Customer Orders</h2>
@@ -1057,6 +1113,70 @@ useEffect(() => {
                 <div className="admin-error">{ordersError}</div>
               )}
 
+              {/* ORDER SUMMARY CARDS */}
+              <div className="admin-order-stats">
+                <div className="admin-order-stat">
+                  <span>Total Orders</span>
+                  <h3>{totalOrders}</h3>
+                </div>
+
+                <div className="admin-order-stat pending">
+                  <span>Pending Orders</span>
+                  <h3>{pendingOrders}</h3>
+                </div>
+
+                <div className="admin-order-stat processing">
+                  <span>Processing Orders</span>
+                  <h3>{processingOrders}</h3>
+                </div>
+
+                <div className="admin-order-stat delivered">
+                  <span>Delivered Orders</span>
+                  <h3>{deliveredOrders}</h3>
+                </div>
+              </div>
+
+              {/* SEARCH AND FILTER */}
+              <div className="admin-orders-toolbar">
+                <div className="admin-order-search">
+                  <Search size={19} />
+
+                  <input
+                    type="text"
+                    placeholder="Search by order ID, name, email or phone..."
+                    value={orderSearch}
+                    onChange={(event) => setOrderSearch(event.target.value)}
+                  />
+                </div>
+
+                <div className="admin-order-filter">
+                  <label htmlFor="order-status-filter">
+                    Filter by status
+                  </label>
+
+                  <select
+                    id="order-status-filter"
+                    value={orderStatusFilter}
+                    onChange={(event) =>
+                      setOrderStatusFilter(event.target.value)
+                    }
+                  >
+                    <option value="All">All Orders</option>
+
+                    {orderStatuses.map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="admin-order-results">
+                Showing <strong>{filteredOrders.length}</strong> of{" "}
+                <strong>{totalOrders}</strong> orders
+              </div>
+
               {ordersLoading ? (
                 <div className="admin-placeholder">
                   Loading customer orders...
@@ -1067,10 +1187,28 @@ useEffect(() => {
                   <h2>No Orders Found</h2>
                   <p>Customer orders will appear here after checkout.</p>
                 </div>
+              ) : filteredOrders.length === 0 ? (
+                <div className="admin-order-empty">
+                  <Search size={35} />
+                  <h2>No Matching Orders</h2>
+                  <p>
+                    No orders match your search or selected status.
+                  </p>
+
+                  <button
+                    onClick={() => {
+                      setOrderSearch("");
+                      setOrderStatusFilter("All");
+                    }}
+                  >
+                    Clear Search and Filters
+                  </button>
+                </div>
               ) : (
                 <div className="admin-order-list">
-                  {orders.map((order) => (
+                  {filteredOrders.map((order) => (
                     <article className="admin-order-card" key={order.id}>
+
                       <div className="admin-order-header">
                         <div>
                           <span>ORDER ID</span>
@@ -1169,6 +1307,7 @@ useEffect(() => {
                         </div>
                       </div>
 
+                      {/* UPDATE ORDER STATUS */}
                       <div className="admin-order-status">
                         <label htmlFor={`status-${order.id}`}>
                           Update Order Status
@@ -1185,13 +1324,11 @@ useEffect(() => {
                             )
                           }
                         >
-                          <option value="Payment Pending">Payment Pending</option>
-                          <option value="Order Placed">Order Placed</option>
-                          <option value="Order Confirmed">Order Confirmed</option>
-                          <option value="Preparing">Preparing</option>
-                          <option value="Out for Delivery">Out for Delivery</option>
-                          <option value="Delivered">Delivered</option>
-                          <option value="Cancelled">Cancelled</option>
+                          {orderStatuses.map((status) => (
+                            <option key={status} value={status}>
+                              {status}
+                            </option>
+                          ))}
                         </select>
 
                         {updatingOrderId === order.id && (
@@ -1199,12 +1336,15 @@ useEffect(() => {
                         )}
                       </div>
 
+                      {/* SHIPROCKET DETAILS */}
                       {order.shiprocket?.awbCode && (
                         <div className="admin-order-shipment">
                           <h4>Shipment Details</h4>
+
                           <p>
                             Courier: {order.shiprocket.courierName || "Assigned"}
                           </p>
+
                           <p>AWB: {order.shiprocket.awbCode}</p>
 
                           {order.shiprocket.trackingUrl && (
@@ -1218,6 +1358,7 @@ useEffect(() => {
                           )}
                         </div>
                       )}
+
                     </article>
                   ))}
                 </div>
@@ -1290,6 +1431,7 @@ useEffect(() => {
 
             <form onSubmit={handleSubmit}>
               <div className="admin-form-grid">
+
                 <div className="admin-form-field">
                   <label>Product Name *</label>
                   <input
@@ -1526,6 +1668,7 @@ useEffect(() => {
                     Selected: {formData.occasions.length} occasion(s)
                   </small>
                 </div>
+
               </div>
 
               <div className="admin-form-actions">
