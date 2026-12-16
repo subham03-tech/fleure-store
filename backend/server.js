@@ -1286,17 +1286,12 @@ app.use((err, req, res, next) => {
   });
 });
 
-// =====================================
-// START SERVER
-// =====================================
+// Start a local server only when running `node server.js`.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`FLEURÉ backend running on port ${PORT}`);
+  });
+}
 
-app.listen(PORT, () => {
-  console.log(`FLEURÉ backend running on port ${PORT}`);
-  console.log("Firebase authentication configured.");
-  console.log("Razorpay Test Mode configured.");
-  console.log("Shiprocket integration configured.");
-  console.log("Gmail invoice email configured.");
-});
-app.listen(PORT, () => {
-  console.log(`FLEURÉ backend running on port ${PORT}`);
-});
+// Export the Express app for Vercel.
+module.exports = app;
