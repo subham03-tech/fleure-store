@@ -17,6 +17,12 @@ import "./Checkout.css";
 
 const DELIVERY_CHARGE = 40;
 
+// Local development uses the Vite proxy.
+// Production uses the Vercel backend URL from VITE_API_URL.
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || ""
+).replace(/\/$/, "");
+
 const initialForm = {
   name: "",
   email: "",
@@ -113,7 +119,7 @@ function Checkout({
       return "Please enter your full name.";
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       return "Please enter a valid email address.";
     }
 
@@ -201,18 +207,18 @@ function Checkout({
     });
   }
 
-  // =====================================
   // CASH ON DELIVERY
-  // =====================================
-
   async function placeCODOrder() {
     const headers = await getAuthHeaders();
 
-    const response = await fetch("/api/orders", {
-      method: "POST",
-      headers,
-      body: JSON.stringify(orderData)
-    });
+    const response = await fetch(
+      `${API_BASE_URL}/api/orders`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify(orderData)
+      }
+    );
 
     const result = await readApiResponse(response);
 
@@ -228,10 +234,7 @@ function Checkout({
     onOrderSuccess?.(result);
   }
 
-  // =====================================
   // RAZORPAY PAYMENT
-  // =====================================
-
   async function placeRazorpayOrder() {
     const loaded = await loadRazorpay();
 
@@ -244,7 +247,7 @@ function Checkout({
     const headers = await getAuthHeaders();
 
     const response = await fetch(
-      "/api/payment/create-order",
+      `${API_BASE_URL}/api/payment/create-order`,
       {
         method: "POST",
         headers,
@@ -288,11 +291,10 @@ function Checkout({
           const verifyHeaders = await getAuthHeaders();
 
           const verifyResponse = await fetch(
-            "/api/payment/verify",
+            `${API_BASE_URL}/api/payment/verify`,
             {
               method: "POST",
               headers: verifyHeaders,
-
               body: JSON.stringify(paymentResponse)
             }
           );
@@ -342,10 +344,7 @@ function Checkout({
     razorpay.open();
   }
 
-  // =====================================
   // PLACE ORDER
-  // =====================================
-
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -379,10 +378,7 @@ function Checkout({
     }
   }
 
-  // =====================================
   // SUCCESS PAGE
-  // =====================================
-
   if (success) {
     return (
       <main className="checkout-page">
@@ -419,10 +415,7 @@ function Checkout({
     );
   }
 
-  // =====================================
   // EMPTY CART
-  // =====================================
-
   if (cart.length === 0) {
     return (
       <main className="checkout-page">
@@ -446,10 +439,7 @@ function Checkout({
     );
   }
 
-  // =====================================
   // CHECKOUT PAGE
-  // =====================================
-
   return (
     <main className="checkout-page">
       <div className="checkout-container">
@@ -481,6 +471,7 @@ function Checkout({
 
           <div className="checkout-form-column">
 
+            {/* CONTACT INFORMATION */}
             <section className="checkout-card">
               <div className="checkout-section-heading">
                 <span>01</span>
@@ -544,6 +535,7 @@ function Checkout({
               </div>
             </section>
 
+            {/* DELIVERY ADDRESS */}
             <section className="checkout-card">
               <div className="checkout-section-heading">
                 <span>02</span>
@@ -646,6 +638,7 @@ function Checkout({
               </div>
             </section>
 
+            {/* PAYMENT METHOD */}
             <section className="checkout-card">
               <div className="checkout-section-heading">
                 <span>03</span>
@@ -703,6 +696,7 @@ function Checkout({
 
           </div>
 
+          {/* ORDER SUMMARY */}
           <aside className="checkout-summary">
             <h2>Your order</h2>
 
