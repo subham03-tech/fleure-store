@@ -1,4 +1,3 @@
-/* Extracted from App(2).css. Keep this file imported by FlowersPage.jsx. */
 
 /* FLOWERS SHOPPING PAGE */
 
@@ -10,14 +9,14 @@
 
 .flowers-page-heading {
   text-align: center;
-  padding: 65px 20px 45px;
+  padding: 30px 20px 25px;
 }
 
 .flowers-page-heading h1 {
   font-family: Georgia, serif;
-  font-size: clamp(35px, 5vw, 58px);
+  font-size: clamp(32px, 4vw, 46px);
   color: #354638;
-  margin: 15px 0;
+  margin: 8px 0;
 }
 
 .flowers-page-heading h1 em {
@@ -26,24 +25,34 @@
 
 .flowers-page-heading p {
   color: #777;
+  margin: 8px 0 0;
+  font-size: 14px;
 }
 
+/* CATEGORY STRIP */
+
 .flowers-category-strip {
-  padding: 25px 5%;
+  padding: 16px 4%;
   background: #eee8d9;
 }
 
 .flowers-category-strip h2 {
   font-family: Georgia, serif;
   font-weight: 400;
-  margin-bottom: 20px;
+  font-size: 22px;
+  margin: 0 0 13px;
 }
 
 .flowers-category-list {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   overflow-x: auto;
-  padding-bottom: 10px;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.flowers-category-list::-webkit-scrollbar {
+  display: none;
 }
 
 .flowers-category-list button {
@@ -51,11 +60,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 18px;
+  padding: 9px 15px;
   border: 1px solid #d9d0c1;
   border-radius: 30px;
   background: #fffdf8;
   cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .flowers-category-list button.selected {
@@ -63,12 +74,22 @@
   color: white;
 }
 
+/* SHOP LAYOUT */
+
 .flowers-shop-layout {
   display: grid;
   grid-template-columns: 245px minmax(0, 1fr);
-  gap: 35px;
-  padding: 40px 5%;
+  gap: 25px;
+  padding: 25px 4%;
 }
+
+/* MOBILE FILTER BUTTON - HIDDEN ON DESKTOP */
+
+.flowers-mobile-filter-toggle {
+  display: none;
+}
+
+/* FILTER SIDEBAR */
 
 .flowers-filter-sidebar {
   background: white;
@@ -76,6 +97,7 @@
   border-radius: 10px;
   padding: 22px;
   height: fit-content;
+  box-sizing: border-box;
 }
 
 .flowers-filter-title,
@@ -132,6 +154,12 @@
   cursor: pointer;
 }
 
+/* PRODUCTS AREA */
+
+.flowers-products-area {
+  min-width: 0;
+}
+
 .flowers-products-heading {
   margin-bottom: 25px;
   gap: 15px;
@@ -179,6 +207,8 @@
   cursor: pointer;
 }
 
+/* PRODUCT GRID */
+
 .flowers-product-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -196,6 +226,7 @@
   height: 270px;
   overflow: hidden;
   background: #eee8df;
+  cursor: pointer;
 }
 
 .flowers-product-image img {
@@ -209,6 +240,25 @@
   transform: scale(1.05);
 }
 
+.flowers-product-slide-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.35s ease;
+}
+
+.flowers-no-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  color: #8c927e;
+}
+
 .flowers-wishlist {
   position: absolute;
   top: 12px;
@@ -219,22 +269,14 @@
   width: 38px;
   height: 38px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
 }
 
 .flowers-wishlist:has(svg[fill="currentColor"]) {
   color: #b45c68;
-}
-
-.flowers-quick-view {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  border: none;
-  background: white;
-  padding: 10px 22px;
-  border-radius: 25px;
-  cursor: pointer;
 }
 
 .flowers-product-details {
@@ -287,21 +329,120 @@
   text-align: center;
 }
 
+/* TABLET */
+
 @media (max-width: 1000px) {
   .flowers-product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* MOBILE FILTER DROPDOWN */
+
 @media (max-width: 700px) {
-  .flowers-shop-layout {
-    grid-template-columns: 1fr;
-    padding: 25px 4%;
+  .flowers-page-heading {
+    padding: 24px 15px 20px;
   }
 
-  .flowers-filter-sidebar {
+  .flowers-page-heading h1 {
+    font-size: 32px;
+  }
+
+  .flowers-category-strip {
+    padding: 14px 4%;
+  }
+
+  .flowers-category-strip h2 {
+    font-size: 19px;
+  }
+
+  .flowers-category-list button {
+    padding: 8px 12px;
+  }
+
+  .flowers-shop-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px 4%;
+  }
+
+  /* SHOW FILTER BUTTON FIRST */
+
+  .flowers-mobile-filter-toggle {
     width: 100%;
-    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 17px;
+    background: #fffdf8;
+    border: 1px solid #ded7ca;
+    border-radius: 8px;
+    color: #354638;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .flowers-mobile-filter-toggle span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .flowers-mobile-filter-toggle > svg {
+    transition: transform 0.25s ease;
+  }
+
+  .flowers-mobile-filter-toggle > svg.filter-chevron-open {
+    transform: rotate(180deg);
+  }
+
+  /* HIDE FILTERS UNTIL BUTTON IS CLICKED */
+
+  .flowers-filter-sidebar {
+    display: none;
+    width: 100%;
+    padding: 20px;
+    margin: 0;
+  }
+
+  .flowers-filter-sidebar.mobile-filter-open {
+    display: block;
+    animation: flowersFilterOpen 0.25s ease;
+  }
+
+  @keyframes flowersFilterOpen {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* PRODUCTS COME AFTER FILTERS */
+
+  .flowers-products-area {
+    width: 100%;
+  }
+
+  .flowers-products-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .flowers-products-heading h2 {
+    font-size: 25px;
+  }
+
+  .flowers-sort {
+    width: 100%;
   }
 
   .flowers-product-grid {
@@ -313,119 +454,63 @@
     height: 190px;
   }
 
-  .flowers-products-heading {
-    align-items: flex-start;
-    flex-direction: column;
+  .flowers-product-details {
+    padding: 12px;
   }
 
-  .flowers-sort {
-    width: 100%;
-  }
-}
-
-/* COMPACT FLOWERS PAGE HEADER */
-
-.flowers-page-heading {
-  padding: 30px 20px 25px !important;
-}
-
-.flowers-page-heading h1 {
-  font-size: clamp(32px, 4vw, 46px) !important;
-  margin: 8px 0 !important;
-}
-
-.flowers-page-heading p {
-  margin: 8px 0 0;
-  font-size: 14px;
-}
-
-/* COMPACT CATEGORY SECTION */
-
-.flowers-category-strip {
-  padding: 16px 4% !important;
-}
-
-.flowers-category-strip h2 {
-  font-size: 22px;
-  margin: 0 0 13px !important;
-}
-
-.flowers-category-list {
-  gap: 10px !important;
-  padding-bottom: 2px !important;
-  scrollbar-width: none;
-}
-
-.flowers-category-list::-webkit-scrollbar {
-  display: none;
-}
-
-.flowers-category-list button {
-  padding: 9px 15px !important;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-/* BRING PRODUCTS CLOSER */
-
-.flowers-shop-layout {
-  padding: 25px 4% !important;
-  gap: 25px !important;
-}
-
-/* MOBILE */
-
-@media (max-width: 700px) {
-  .flowers-page-heading {
-    padding: 24px 15px 20px !important;
+  .flowers-product-details h3 {
+    font-size: 14px;
   }
 
-  .flowers-page-heading h1 {
-    font-size: 32px !important;
-  }
-
-  .flowers-category-strip {
-    padding: 14px 4% !important;
-  }
-
-  .flowers-category-strip h2 {
-    font-size: 19px;
-  }
-
-  .flowers-category-list button {
-    padding: 8px 12px !important;
-  }
-
-  .flowers-shop-layout {
-    padding: 20px 4% !important;
+  .flowers-add-cart {
+    font-size: 12px;
+    padding: 10px 6px;
   }
 }
 
-/* Individual product hover slideshow */
+/* SMALL MOBILE */
 
-.flowers-product-image {
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
+@media (max-width: 380px) {
+  .flowers-product-grid {
+    gap: 9px;
+  }
+
+  .flowers-product-image {
+    height: 155px;
+  }
+
+  .flowers-product-details {
+    padding: 10px;
+  }
+
+  .flowers-product-price {
+    gap: 6px;
+    font-size: 13px;
+  }
 }
 
-.flowers-product-slide-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: opacity 0.35s ease;
-}
-
-.flowers-product-card:hover .flowers-product-slide-image {
-  transform: scale(1.02);
-}
+/* TOUCH DEVICES */
 
 @media (hover: none) {
   .flowers-product-slide-image {
     transform: none !important;
   }
 }
+
+/* OTHER EXISTING PRODUCT BUTTONS */
+
+.flowers-quick-view {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: none;
+  background: white;
+  padding: 10px 22px;
+  border-radius: 25px;
+  cursor: pointer;
+}
+
 .view-full-details-button {
   width: 100%;
   margin-top: 12px;
@@ -434,6 +519,7 @@
   align-items: center;
   gap: 10px;
 }
+
 .flowers-product-name {
   border: none;
   padding: 0;
@@ -448,8 +534,3 @@
 .flowers-product-name:hover {
   color: #a17b55;
 }
-
-.flowers-product-image {
-  cursor: pointer;
-}
-

@@ -1,3 +1,4 @@
+
 import "./FlowersPage.css";
 import { useMemo, useState, useEffect } from "react";
 import {
@@ -7,7 +8,8 @@ import {
   SlidersHorizontal,
   ArrowUpDown,
   Flower2,
-  X
+  X,
+  ChevronDown
 } from "lucide-react";
 
 const flowerCategories = [
@@ -37,7 +39,6 @@ function ProductHoverSlideshow({ product, onSelectProduct }) {
   const [isHovered, setIsHovered] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // Collect all product images
   const images = useMemo(() => {
     const allImages = [
       ...(Array.isArray(product.images) ? product.images : []),
@@ -55,7 +56,6 @@ function ProductHoverSlideshow({ product, onSelectProduct }) {
     ];
   }, [product.images, product.image]);
 
-  // Automatically rotate images on hover
   useEffect(() => {
     if (!isHovered || images.length < 2) return;
 
@@ -66,13 +66,11 @@ function ProductHoverSlideshow({ product, onSelectProduct }) {
     return () => clearInterval(slideshow);
   }, [isHovered, images.length]);
 
-  // Return to first image when mouse leaves
   const handleMouseLeave = () => {
     setIsHovered(false);
     setCurrentIndex(0);
   };
 
-  // No image available
   if (images.length === 0) {
     return (
       <div className="flowers-no-image">
@@ -115,6 +113,9 @@ export default function FlowersPage({
   const [maxPrice, setMaxPrice] = useState(10000);
   const [sortBy, setSortBy] = useState("featured");
   const [search, setSearch] = useState("");
+
+  // MOBILE FILTER DROPDOWN
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   // FILTER AND SORT PRODUCTS
   const filteredProducts = useMemo(() => {
@@ -222,8 +223,33 @@ export default function FlowersPage({
       {/* SHOP LAYOUT */}
       <section className="flowers-shop-layout">
 
+        {/* MOBILE FILTER DROPDOWN BUTTON */}
+        <button
+          className="flowers-mobile-filter-toggle"
+          onClick={() =>
+            setIsMobileFilterOpen((previous) => !previous)
+          }
+          aria-expanded={isMobileFilterOpen}
+          aria-controls="flowers-filter-sidebar"
+        >
+          <span>
+            <SlidersHorizontal size={19} />
+            Filters
+          </span>
+
+          <ChevronDown
+            size={20}
+            className={isMobileFilterOpen ? "filter-chevron-open" : ""}
+          />
+        </button>
+
         {/* FILTER SIDEBAR */}
-        <aside className="flowers-filter-sidebar">
+        <aside
+          id="flowers-filter-sidebar"
+          className={`flowers-filter-sidebar ${
+            isMobileFilterOpen ? "mobile-filter-open" : ""
+          }`}
+        >
 
           <div className="flowers-filter-title">
             <h2>Filter</h2>
