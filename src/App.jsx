@@ -1337,16 +1337,6 @@ if (customerUser && showCustomerDashboard) {
         </nav>
 
         <div className="nav-actions">
-          {/* MOBILE WISHLIST */}
-        <button
-          type="button"
-          className="mobile-wishlist-button"
-          onClick={openWishlistPage}
-          aria-label="Open wishlist"
-          title="Wishlist"
-        >
-          <Heart size={20} />
-        </button>
 
           {/* LOGIN MENU */}
 

@@ -5430,10 +5430,16 @@ button:hover {
   }
 
 .cart-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cart-button {
+    display: flex !important;
+    align-items: center;
+    gap: 5px;
+  }
 
 .wishlist-cart-button {
   display: flex;
