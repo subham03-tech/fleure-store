@@ -5434,3 +5434,45 @@ button:hover {
     gap: 8px;
   }
 }
+@media (max-width: 768px) {
+  .navbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .mobile-menu {
+    order: 1;
+  }
+
+  .brand {
+    order: 2;
+  }
+
+  .nav-actions {
+    order: 3;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mobile-wishlist-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .delivery-location-button {
+    order: 4;
+    display: flex;
+    width: 100%;
+    flex: 0 0 100%;
+    margin: 12px 0 0;
+    box-sizing: border-box;
+  }
+
+  .nav-links a[href="#wishlist"] {
+    display: none;
+  }
+}
