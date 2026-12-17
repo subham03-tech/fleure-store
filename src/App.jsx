@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import {
   ShoppingBag, Heart, Menu, X, ArrowRight,
@@ -711,21 +712,31 @@ function WishlistPage({
 // MAIN APP
 
 function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   // FIREBASE PRODUCTS
 
   const [products, setProducts] = useState([]);
- const [productsLoading, setProductsLoading] = useState(true);
+  const [productsLoading, setProductsLoading] = useState(true);
   const [productError, setProductError] = useState("");
 
-  // PAGE STATES
+  // CURRENT PAGE IS DERIVED FROM THE URL (NO DUPLICATE PAGE STATE)
 
-  const [showFlowersPage, setShowFlowersPage] = useState(false);
-  const [showCheckout, setShowCheckout] = useState(false);
-  const [showOccasionsPage, setShowOccasionsPage] = useState(false);
-  const [selectedOccasion, setSelectedOccasion] = useState("");
-  const [showStoryPage, setShowStoryPage] = useState(false);
-  const [showContactPage, setShowContactPage] = useState(false);
-  const [showWishlistPage, setShowWishlistPage] = useState(false);
+  const currentPath = location.pathname;
+  const showAdminLogin =
+  currentPath === "/fleure-admin-access";
+  const routeParams = new URLSearchParams(location.search);
+  const showCheckout = currentPath === "/checkout";
+  const showFlowersPage = currentPath === "/flowers";
+  const showOccasionsPage = currentPath === "/occasions";
+  const showStoryPage = currentPath === "/story";
+  const showContactPage = currentPath === "/contact";
+  const showWishlistPage = currentPath === "/wishlist";
+  const selectedOccasion = showOccasionsPage
+    ? routeParams.get("occasion") || ""
+    : "";
+  const isProductRoute = currentPath.startsWith("/product/");
 
   // SHOPPING STATES
 
@@ -737,14 +748,12 @@ function App() {
   const [wishlistLoadedFor, setWishlistLoadedFor] = useState("guest");
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
 
   // AUTHENTICATION STATES
 
   const [adminUser, setAdminUser] = useState(null);
   const [customerUser, setCustomerUser] = useState(null);
 
-  const [showAdminLogin, setShowAdminLogin] = useState(false);
   const [showUserAuth, setShowUserAuth] = useState(false);
   const [showCustomerDashboard, setShowCustomerDashboard] = useState(false);
 
@@ -781,96 +790,50 @@ function App() {
     )
   ];
 
-  // OPEN OCCASION PAGE
+  // ROUTE-BASED PAGE NAVIGATION
 
   function openOccasionPage(occasion = "") {
-    setSelectedProduct(null);
-    setShowFlowersPage(false);
-    setShowOccasionsPage(true);
-    setShowStoryPage(false);
-    setShowContactPage(false);
-    setShowWishlistPage(false);
-    setSelectedOccasion(occasion);
+    const query = occasion
+      ? `?occasion=${encodeURIComponent(occasion)}`
+      : "";
+    navigate(`/occasions${query}`);
     setMenuOpen(false);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
-
-  // OPEN OUR STORY PAGE
 
   function openStoryPage() {
-    setSelectedProduct(null);
-    setShowFlowersPage(false);
-    setShowOccasionsPage(false);
-    setShowContactPage(false);
-    setShowStoryPage(true);
-    setShowWishlistPage(false);
-    setSelectedOccasion("");
+    navigate("/story");
     setMenuOpen(false);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
-
-  // OPEN CONTACT PAGE
 
   function openContactPage() {
-    setSelectedProduct(null);
-    setShowFlowersPage(false);
-    setShowOccasionsPage(false);
-    setShowStoryPage(false);
-    setShowContactPage(true);
-    setShowWishlistPage(false);
-    setSelectedOccasion("");
+    navigate("/contact");
     setMenuOpen(false);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
-
-  // OPEN WISHLIST PAGE
 
   function openWishlistPage() {
-    setSelectedProduct(null);
-    setShowFlowersPage(false);
-    setShowOccasionsPage(false);
-    setShowStoryPage(false);
-    setShowContactPage(false);
-    setShowWishlistPage(true);
-    setSelectedOccasion("");
+    navigate("/wishlist");
     setMenuOpen(false);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // RETURN TO HOMEPAGE PRODUCTS
+  function selectCategory() {
+    navigate("/flowers");
+    setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   const scrollToProducts = () => {
-    setSelectedProduct(null);
-    setShowFlowersPage(false);
-    setShowOccasionsPage(false);
-    setShowStoryPage(false);
-    setShowContactPage(false);
-    setShowWishlistPage(false);
-    setSelectedOccasion("");
+    navigate("/");
     setMenuOpen(false);
-
-    setTimeout(() => {
+    window.setTimeout(() => {
       document.getElementById("bestsellers")?.scrollIntoView({
         behavior: "smooth",
         block: "start"
       });
-    }, 100);
+    }, 150);
   };
 
   // CATEGORY SLIDESHOW TIMER
@@ -897,6 +860,14 @@ useEffect(() => {
 
   loadProducts();
 }, []);
+
+// FIND THE PRODUCT REQUESTED BY THE CURRENT URL
+const productId = isProductRoute
+  ? decodeURIComponent(currentPath.split("/")[2] || "")
+  : "";
+const selectedProduct = isProductRoute
+  ? products.find((product) => String(product.id) === productId) || null
+  : null;
 
 
 
@@ -1008,7 +979,9 @@ useEffect(() => {
   useEffect(() => {
     const handleEscape = (event) => {
       if (event.key === "Escape") {
-        setSelectedProduct(null);
+        if (window.location.pathname.startsWith("/product/")) {
+          navigate("/flowers");
+        }
         setLocationOpen(false);
         setCartOpen(false);
         setLoginMenuOpen(false);
@@ -1018,7 +991,7 @@ useEffect(() => {
     window.addEventListener("keydown", handleEscape);
 
     return () => window.removeEventListener("keydown", handleEscape);
-  }, []);
+  }, [navigate]);
 
   // CART TOTALS
 
@@ -1085,40 +1058,15 @@ function toggleWishlist(id) {
 }
 
 
-  // OPEN FLOWER COLLECTION
-
-  function selectCategory() {
-    setSelectedProduct(null);
-    setShowFlowersPage(true);
-    setShowOccasionsPage(false);
-    setShowStoryPage(false);
-    setShowContactPage(false);
-    setShowWishlistPage(false);
-    setSelectedOccasion("");
-    setMenuOpen(false);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-  }
-
   // OPEN FULL PRODUCT DETAILS
 
   function openProductDetails(product) {
-    setSelectedProduct(product);
-    setShowFlowersPage(false);
-    setShowOccasionsPage(false);
-    setShowStoryPage(false);
-    setShowContactPage(false);
-    setShowWishlistPage(false);
     setMenuOpen(false);
     setCartOpen(false);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
+    navigate(`/product/${encodeURIComponent(String(product.id))}`, {
+      state: { from: location.pathname + location.search }
     });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   // PIN CODE FUNCTIONS
@@ -1181,32 +1129,34 @@ function toggleWishlist(id) {
 
   // ADMIN LOGIN
 
-  if (showAdminLogin) {
-    return (
-      <AdminLogin
-        onBack={() => setShowAdminLogin(false)}
-        onLoginSuccess={async (user) => {
-          try {
-            const token = await getIdTokenResult(user, true);
+if (showAdminLogin) {
+  return (
+    <AdminLogin
+      onBack={() => navigate("/")}
+      onLoginSuccess={async (user) => {
+        try {
+          const token = await getIdTokenResult(user, true);
 
-            if (token.claims.admin !== true) {
-              await signOut(auth);
-              setAdminUser(null);
-              alert("Access denied. You are not an administrator.");
-              return;
-            }
-
-            setAdminUser(user);
-            setCustomerUser(null);
-            setShowAdminLogin(false);
-          } catch (error) {
-            console.error("Admin login verification failed:", error);
-            alert("Unable to verify administrator access.");
+          if (token.claims.admin !== true) {
+            await signOut(auth);
+            setAdminUser(null);
+            alert("Access denied. You are not an administrator.");
+            navigate("/");
+            return;
           }
-        }}
-      />
-    );
-  }
+
+          setAdminUser(user);
+          setCustomerUser(null);
+          navigate("/admin");
+
+        } catch (error) {
+          console.error("Admin login verification failed:", error);
+          alert("Unable to verify administrator access.");
+        }
+      }}
+    />
+  );
+}
 
   // ADMIN DASHBOARD
 
@@ -1214,22 +1164,21 @@ function toggleWishlist(id) {
     return (
       <AdminDashboard
         user={adminUser}
-        onLogout={async () => {
-          try {
-            const updatedProducts = await getProducts();
+        
+          onLogout={async () => {
+            try {
+              const updatedProducts = await getProducts();
+              setProducts(updatedProducts);
+              setProductError("");
+              await signOut(auth);
+              setAdminUser(null);
+              navigate("/");
+            } catch (error) {
+              console.error("Admin logout failed:", error);
+              alert("Unable to refresh products. Please try again.");
+            }
+          }}
 
-            setProducts(updatedProducts);
-            setProductError("");
-
-            await signOut(auth);
-
-            setAdminUser(null);
-            setShowAdminLogin(false);
-          } catch (error) {
-            console.error("Admin logout failed:", error);
-            alert("Unable to refresh products. Please try again.");
-          }
-        }}
       />
     );
   }
@@ -1312,7 +1261,7 @@ if (customerUser && showCustomerDashboard) {
           className="brand"
           onClick={(event) => {
             event.preventDefault();
-            scrollToProducts();
+            navigate("/");
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
         >
@@ -1328,13 +1277,7 @@ if (customerUser && showCustomerDashboard) {
             href="#home"
             onClick={(event) => {
               event.preventDefault();
-              setSelectedProduct(null);
-              setShowFlowersPage(false);
-              setShowOccasionsPage(false);
-              setShowStoryPage(false);
-              setShowContactPage(false);
-              setShowWishlistPage(false);
-              setSelectedOccasion("");
+              navigate("/");
               setMenuOpen(false);
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
@@ -1391,19 +1334,6 @@ if (customerUser && showCustomerDashboard) {
             Contact
           </a>
 
-          {/* WISHLIST */}
-
-          <a
-            href="#wishlist"
-            onClick={(event) => {
-              event.preventDefault();
-              openWishlistPage();
-            }}
-          >-
-            <Heart size={16} />
-           ({wishlist.length})
-          </a>
-
         </nav>
 
         <div className="nav-actions">
@@ -1458,20 +1388,11 @@ if (customerUser && showCustomerDashboard) {
                   </button>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowAdminLogin(true);
-                    setLoginMenuOpen(false);
-                  }}
-                >
-                  Admin Login
-                </button>
-
               </div>
             )}
 
           </div>
+          {/* MOBILE WISHLIST */}
 
           {/* DELIVERY LOCATION */}
 
@@ -1496,18 +1417,28 @@ if (customerUser && showCustomerDashboard) {
 
           {/* CART */}
 
-          <button
-            className="cart-button"
-            onClick={() => setCartOpen(true)}
-            aria-label="Open cart"
-          >
-            <ShoppingBag size={19} />
-            <span>Cart</span>
+          <div className="cart-actions">
+            <button
+              type="button"
+              className="wishlist-cart-button"
+              onClick={openWishlistPage}
+              aria-label="Open wishlist"
+              title="Wishlist"
+            >
+              <Heart size={19} />
+              <span>{wishlist.length}</span>
+            </button>
 
-            <span className="cart-count" key={cartCount}>
-              {cartCount}
-            </span>
-          </button>
+            <button
+              type="button"
+              className="cart-button"
+              onClick={() => setCartOpen(true)}
+            >
+              <ShoppingBag size={19} />
+              <span>Cart</span>
+              <span className="cart-count">{cartCount}</span>
+            </button>
+          </div>
 
         </div>
       </header>
@@ -1515,12 +1446,16 @@ if (customerUser && showCustomerDashboard) {
       
           {/* PAGE CONTENT */}
 
-          {showCheckout ? (
+          {isProductRoute && productsLoading ? (
+            <div className="auth-page">Loading flower details...</div>
+          ) : isProductRoute && !selectedProduct ? (
+            <Navigate to="/flowers" replace />
+          ) : showCheckout ? (
           <Checkout
             user={customerUser}
             cart={cart}
             deliveryLocation={deliveryLocation}
-            onBack={() => setShowCheckout(false)}
+            onBack={() => navigate("/")}
             onOrderSuccess={() => {
               setCart([]);
             }}
@@ -1534,7 +1469,7 @@ if (customerUser && showCustomerDashboard) {
               wishlist={wishlist}
               deliveryLocation={deliveryLocation}
               onChooseLocation={openLocationPopup}
-              onBack={() => setSelectedProduct(null)}
+              onBack={() => navigate(location.state?.from ? -1 : "/flowers")}
               onOpenCart={() => setCartOpen(true)}
             />
           ) : showFlowersPage ? (
@@ -1554,7 +1489,11 @@ if (customerUser && showCustomerDashboard) {
           productsLoading={productsLoading}
           productError={productError}
           selectedOccasion={selectedOccasion}
-          onSelectOccasion={setSelectedOccasion}
+          onSelectOccasion={(occasion) =>
+            navigate(occasion
+              ? `/occasions?occasion=${encodeURIComponent(occasion)}`
+              : "/occasions")
+          }
           onSelectProduct={openProductDetails}
           addToCart={addToCart}
           toggleWishlist={toggleWishlist}
@@ -2059,13 +1998,7 @@ if (customerUser && showCustomerDashboard) {
               type="button"
               className="footer-link"
               onClick={() => {
-                setSelectedProduct(null);
-                setShowFlowersPage(false);
-                setShowOccasionsPage(false);
-                setShowStoryPage(false);
-                setShowContactPage(false);
-                setShowWishlistPage(false);
-                setSelectedOccasion("");
+                navigate("/");
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
             >
@@ -2250,11 +2183,8 @@ if (customerUser && showCustomerDashboard) {
                 className="primary-button checkout-button"
                 onClick={() => {
                   setCartOpen(false);
-                  setShowCheckout(true);
-                  window.scrollTo({
-                    top: 0,
-                    behavior: "smooth"
-                  });
+                  navigate("/checkout");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
               >
                 Proceed to checkout <ArrowRight size={17} />
@@ -2266,66 +2196,7 @@ if (customerUser && showCustomerDashboard) {
             )}
 
           </div>
-
-          {/* SAVED WISHLIST BESIDE THE CART */}
-          <aside className="cart-wishlist-panel">
-            <div className="cart-wishlist-header">
-              <div>
-                <span className="eyebrow">SAVED FOR LATER</span>
-                <h2>Wishlist ({wishlist.length})</h2>
-              </div>
-              <Heart size={22} />
-            </div>
-
-            {wishlist.length === 0 ? (
-              <div className="cart-wishlist-empty">
-                <Heart size={30} />
-                <h3>No saved flowers yet</h3>
-                <p>Tap the heart on a flower to keep it here.</p>
-              </div>
-            ) : (
-              <div className="cart-wishlist-items">
-                {products
-                  .filter((product) =>
-                    wishlist.some((id) => String(id) === String(product.id))
-                  )
-                  .map((product) => (
-                    <div className="cart-wishlist-item" key={product.id}>
-                      <img
-                        src={product.image || product.images?.[0] || defaultOccasionImage}
-                        alt={product.name}
-                        onError={(event) => {
-                          event.currentTarget.onerror = null;
-                          event.currentTarget.src = defaultOccasionImage;
-                        }}
-                      />
-                      <div className="cart-wishlist-info">
-                        <h4>{product.name}</h4>
-                        <p>₹{Number(product.price || 0).toLocaleString("en-IN")}</p>
-                        <div className="cart-wishlist-actions">
-                          <button
-                            type="button"
-                            disabled={!product.inStock}
-                            onClick={() => addToCart(product)}
-                          >
-                            {product.inStock ? "Add to bag" : "Out of stock"}
-                          </button>
-                          <button
-                            type="button"
-                            className="cart-wishlist-remove"
-                            onClick={() => toggleWishlist(product.id)}
-                            aria-label={`Remove ${product.name} from wishlist`}
-                            title="Remove from wishlist"
-                          >
-                            <Heart size={17} fill="currentColor" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            )}
-          </aside>
+          
           </div>
         </div>
       )}

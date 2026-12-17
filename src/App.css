@@ -5409,23 +5409,45 @@ button:hover {
 }
 
 /* MOBILE WISHLIST ICON — positioned in the existing two-row navbar grid */
-@media (max-width: 700px) {
+.mobile-wishlist-button {
+  display: none;
+}
+
+@media (max-width: 768px) {
   .mobile-wishlist-button {
-    display: inline-flex;
-    grid-column: 4;
-    grid-row: 1;
+    display: flex;
     align-items: center;
     justify-content: center;
-    justify-self: center;
-    width: 36px;
-    height: 40px;
-    padding: 0;
-    border: 0;
     background: transparent;
-    color: var(--green);
+    border: none;
+    color: #344b3b;
+    cursor: pointer;
+    padding: 8px;
   }
-
+}
   .nav-links a[href="#wishlist"] {
     display: none !important;
   }
+
+.cart-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wishlist-cart-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: #344b3b;
+  cursor: pointer;
+  padding: 8px;
+  font-size: 13px;
+}
+
+.wishlist-cart-button:hover {
+  color: #b76e79;
 }
