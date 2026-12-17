@@ -5407,3 +5407,30 @@ button:hover {
     max-height: 75vh;
   }
 }
+
+.mobile-wishlist-button {
+  display: none;
+  background: transparent;
+  border: none;
+  color: #344b3b;
+  padding: 8px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .mobile-wishlist-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-links a[href="#wishlist"] {
+    display: none;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

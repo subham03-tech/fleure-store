@@ -1304,7 +1304,7 @@ if (customerUser && showCustomerDashboard) {
         >
           {menuOpen ? <X /> : <Menu />}
         </button>
-
+      
         {/* BRAND / HOME */}
 
         <a
@@ -1399,7 +1399,7 @@ if (customerUser && showCustomerDashboard) {
               event.preventDefault();
               openWishlistPage();
             }}
-          >
+          >-
             <Heart size={16} />
            ({wishlist.length})
           </a>
@@ -1407,6 +1407,16 @@ if (customerUser && showCustomerDashboard) {
         </nav>
 
         <div className="nav-actions">
+          {/* MOBILE WISHLIST */}
+        <button
+          type="button"
+          className="mobile-wishlist-button"
+          onClick={openWishlistPage}
+          aria-label="Open wishlist"
+          title="Wishlist"
+        >
+          <Heart size={20} />
+        </button>
 
           {/* LOGIN MENU */}
 
