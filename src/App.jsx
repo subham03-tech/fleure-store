@@ -94,6 +94,26 @@ function readSavedLocation() {
   }
 }
 
+const GUEST_WISHLIST_KEY = "fleureWishlist_guest";
+
+function readWishlistStorage(key) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function mergeWishlists(first, second) {
+  const combined = [...first, ...second];
+  return combined.filter(
+    (id, index) =>
+      combined.findIndex((item) => String(item) === String(id)) === index
+  );
+}
+
+
 // OCCASION PAGE
 
 function OccasionPage({
@@ -544,13 +564,157 @@ function ContactPage() {
   );
 }
 
+
+// WISHLIST PAGE
+
+function WishlistPage({
+  products,
+  wishlist,
+  productsLoading,
+  productError,
+  onRemove,
+  onAddToCart,
+  onSelectProduct
+}) {
+  const wishlistProducts = products.filter((product) =>
+    wishlist.some((id) => String(id) === String(product.id))
+  );
+
+  return (
+    <main className="wishlist-page">
+      <section className="section" style={{ paddingTop: "45px", paddingBottom: "65px" }}>
+        <div className="section-heading">
+          <span className="eyebrow">YOUR FAVOURITE BLOOMS</span>
+          <h2>Your <em>wishlist.</em></h2>
+          <p>All the flowers you have saved in one place.</p>
+        </div>
+
+        {productsLoading ? (
+          <div className="empty-products">
+            <Flower2 size={35} />
+            <h3>Preparing your blooms...</h3>
+            <p>Loading your saved flowers.</p>
+          </div>
+        ) : productError ? (
+          <div className="empty-products">
+            <Flower2 size={35} />
+            <h3>Wishlist could not be loaded</h3>
+            <p>{productError}</p>
+          </div>
+        ) : wishlistProducts.length === 0 ? (
+          <div className="empty-products">
+            <Heart size={35} />
+            <h3>Your wishlist is waiting to bloom.</h3>
+            <p>Tap the heart on any flower to save it here.</p>
+          </div>
+        ) : (
+          <>
+            <div className="products-heading">
+              <div>
+                <span className="eyebrow">SAVED FOR LATER</span>
+                <h2>{wishlistProducts.length} saved flower{wishlistProducts.length !== 1 ? "s" : ""}</h2>
+              </div>
+            </div>
+
+            <div className="product-grid">
+              {wishlistProducts.map((product) => (
+                <article className="product-card" key={product.id}>
+                  <div
+                    className="product-image"
+                    onClick={() => onSelectProduct(product)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        onSelectProduct(product);
+                      }
+                    }}
+                  >
+                    <img
+                      src={product.image || product.images?.[0] || defaultOccasionImage}
+                      alt={product.name}
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = defaultOccasionImage;
+                      }}
+                    />
+
+                    {!product.inStock && (
+                      <span className="stock-tag">OUT OF STOCK</span>
+                    )}
+
+                    <button
+                      type="button"
+                      className="wishlist-button liked"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onRemove(product.id);
+                      }}
+                      aria-label={`Remove ${product.name} from wishlist`}
+                      title="Remove from wishlist"
+                    >
+                      <Heart size={19} fill="currentColor" />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="quick-add"
+                      disabled={!product.inStock}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onAddToCart(product);
+                      }}
+                    >
+                      {product.inStock ? (
+                        <>
+                          <Plus size={17} /> Add to bag
+                        </>
+                      ) : "Out of stock"}
+                    </button>
+                  </div>
+
+                  <div className="product-details">
+                    <span className="product-category">{product.category}</span>
+                    <h3
+                      onClick={() => onSelectProduct(product)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") onSelectProduct(product);
+                      }}
+                    >
+                      {product.name}
+                    </h3>
+                    <p>{product.description}</p>
+                    <div className="price-row">
+                      <span className="price">
+                        ₹{Number(product.price || 0).toLocaleString("en-IN")}
+                      </span>
+                      {product.oldPrice && (
+                        <span className="old-price">
+                          ₹{Number(product.oldPrice).toLocaleString("en-IN")}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+    </main>
+  );
+}
+
 // MAIN APP
 
 function App() {
   // FIREBASE PRODUCTS
 
   const [products, setProducts] = useState([]);
-  const [productsLoading, setProductsLoading] = useState(true);
+ const [productsLoading, setProductsLoading] = useState(true);
   const [productError, setProductError] = useState("");
 
   // PAGE STATES
@@ -561,13 +725,16 @@ function App() {
   const [selectedOccasion, setSelectedOccasion] = useState("");
   const [showStoryPage, setShowStoryPage] = useState(false);
   const [showContactPage, setShowContactPage] = useState(false);
-  
+  const [showWishlistPage, setShowWishlistPage] = useState(false);
 
   // SHOPPING STATES
 
   const [cart, setCart] = useState([]);
-  const [wishlist, setWishlist] = useState([]);
-  const [wishlistLoadedFor, setWishlistLoadedFor] = useState(null);
+  const [wishlist, setWishlist] = useState(() =>
+    readWishlistStorage(GUEST_WISHLIST_KEY)
+  );
+
+  const [wishlistLoadedFor, setWishlistLoadedFor] = useState("guest");
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -622,6 +789,7 @@ function App() {
     setShowOccasionsPage(true);
     setShowStoryPage(false);
     setShowContactPage(false);
+    setShowWishlistPage(false);
     setSelectedOccasion(occasion);
     setMenuOpen(false);
 
@@ -639,6 +807,7 @@ function App() {
     setShowOccasionsPage(false);
     setShowContactPage(false);
     setShowStoryPage(true);
+    setShowWishlistPage(false);
     setSelectedOccasion("");
     setMenuOpen(false);
 
@@ -656,6 +825,25 @@ function App() {
     setShowOccasionsPage(false);
     setShowStoryPage(false);
     setShowContactPage(true);
+    setShowWishlistPage(false);
+    setSelectedOccasion("");
+    setMenuOpen(false);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  // OPEN WISHLIST PAGE
+
+  function openWishlistPage() {
+    setSelectedProduct(null);
+    setShowFlowersPage(false);
+    setShowOccasionsPage(false);
+    setShowStoryPage(false);
+    setShowContactPage(false);
+    setShowWishlistPage(true);
     setSelectedOccasion("");
     setMenuOpen(false);
 
@@ -673,6 +861,7 @@ function App() {
     setShowOccasionsPage(false);
     setShowStoryPage(false);
     setShowContactPage(false);
+    setShowWishlistPage(false);
     setSelectedOccasion("");
     setMenuOpen(false);
 
@@ -686,17 +875,31 @@ function App() {
 
   // CATEGORY SLIDESHOW TIMER
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % categories.length);
-    }, 3000);
+  
+// LOAD PRODUCTS FROM FIRESTORE
 
-    return () => clearInterval(interval);
-  }, []);
+useEffect(() => {
+  async function loadProducts() {
+    try {
+      setProductsLoading(true);
 
-  // VERIFY FIREBASE AUTHENTICATION
+      const data = await getProducts();
 
-// VERIFY FIREBASE AUTHENTICATION
+      setProducts(data);
+      setProductError("");
+    } catch (error) {
+      console.error("Unable to load products:", error);
+      setProductError("Unable to load products. Please try again.");
+    } finally {
+      setProductsLoading(false);
+    }
+  }
+
+  loadProducts();
+}, []);
+
+
+
 
 useEffect(() => {
   const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -704,8 +907,11 @@ useEffect(() => {
       setAdminUser(null);
       setCustomerUser(null);
       setShowCustomerDashboard(false);
-      setWishlist([]);
-      setWishlistLoadedFor(null);
+
+      // LOAD GUEST WISHLIST
+      setWishlist(readWishlistStorage(GUEST_WISHLIST_KEY));
+      setWishlistLoadedFor("guest");
+
       setAuthChecked(true);
       return;
     }
@@ -717,33 +923,46 @@ useEffect(() => {
         setAdminUser(user);
         setCustomerUser(null);
         setShowCustomerDashboard(false);
+
+        // Admin does not use a customer wishlist.
         setWishlist([]);
-        setWishlistLoadedFor(null);
+        setWishlistLoadedFor("admin");
       } else {
-        // LOAD THIS CUSTOMER'S WISHLIST
-        const storageKey = `fleureWishlist_${user.uid}`;
+        const customerKey = `fleureWishlist_${user.uid}`;
 
-        try {
-          const savedWishlist = JSON.parse(
-            localStorage.getItem(storageKey) || "[]"
-          );
+        // LOAD BOTH WISHLISTS
+        const guestWishlist = readWishlistStorage(
+          GUEST_WISHLIST_KEY
+        );
 
-          setWishlist(
-            Array.isArray(savedWishlist) ? savedWishlist : []
-          );
-        } catch (error) {
-          console.error("Unable to load wishlist:", error);
-          setWishlist([]);
-        }
+        const customerWishlist = readWishlistStorage(
+          customerKey
+        );
 
+        // MERGE GUEST ITEMS INTO CUSTOMER WISHLIST
+        const mergedWishlist = mergeWishlists(
+          guestWishlist,
+          customerWishlist
+        );
+
+        setWishlist(mergedWishlist);
         setWishlistLoadedFor(user.uid);
+
+        // SAVE MERGED WISHLIST TO CUSTOMER ACCOUNT STORAGE
+        localStorage.setItem(
+          customerKey,
+          JSON.stringify(mergedWishlist)
+        );
+
+        // Clear guest copy after successful merge.
+        localStorage.removeItem(GUEST_WISHLIST_KEY);
+
         setAdminUser(null);
         setCustomerUser(user);
         setShowCustomerDashboard(true);
       }
     } catch (error) {
       console.error("Authentication verification failed:", error);
-
       setAdminUser(null);
       setCustomerUser(null);
       setShowCustomerDashboard(false);
@@ -759,57 +978,30 @@ useEffect(() => {
 
 
 // SAVE CUSTOMER WISHLIST
+// SAVE GUEST AND CUSTOMER WISHLIST
 
-      useEffect(() => {
-        if (
-          !customerUser?.uid ||
-          wishlistLoadedFor !== customerUser.uid
-        ) {
-          return;
-        }
+useEffect(() => {
+  if (!wishlistLoadedFor) return;
 
-        try {
-          localStorage.setItem(
-            `fleureWishlist_${customerUser.uid}`,
-            JSON.stringify(wishlist)
-          );
-        } catch (error) {
-          console.error("Unable to save wishlist:", error);
-        }
-      }, [wishlist, customerUser?.uid, wishlistLoadedFor]);
+  let storageKey;
 
-        // LOAD PRODUCTS FROM FIRESTORE
+  if (wishlistLoadedFor === "guest") {
+    storageKey = GUEST_WISHLIST_KEY;
+  } else if (wishlistLoadedFor === "admin") {
+    return;
+  } else {
+    storageKey = `fleureWishlist_${wishlistLoadedFor}`;
+  }
 
-        useEffect(() => {
-          let active = true;
-
-          async function loadProducts() {
-            try {
-              const data = await getProducts();
-
-              if (active) {
-                setProducts(data);
-                setProductError("");
-              }
-            } catch (error) {
-              console.error("Error loading products:", error);
-
-              if (active) {
-                setProductError("Unable to load products. Please try again.");
-              }
-            } finally {
-              if (active) {
-                setProductsLoading(false);
-              }
-            }
-          }
-
-          loadProducts();
-
-          return () => {
-            active = false;
-          };
-        }, []);
+  try {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(wishlist)
+    );
+  } catch (error) {
+    console.error("Unable to save wishlist:", error);
+  }
+}, [wishlist, wishlistLoadedFor]);
 
   // CLOSE POPUPS WITH ESCAPE
 
@@ -876,13 +1068,22 @@ useEffect(() => {
 
   // WISHLIST
 
-  function toggleWishlist(id) {
-    setWishlist((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id]
+function toggleWishlist(id) {
+  setWishlist((current) => {
+    const alreadyExists = current.some(
+      (item) => String(item) === String(id)
     );
-  }
+
+    if (alreadyExists) {
+      return current.filter(
+        (item) => String(item) !== String(id)
+      );
+    }
+
+    return [...current, id];
+  });
+}
+
 
   // OPEN FLOWER COLLECTION
 
@@ -892,6 +1093,7 @@ useEffect(() => {
     setShowOccasionsPage(false);
     setShowStoryPage(false);
     setShowContactPage(false);
+    setShowWishlistPage(false);
     setSelectedOccasion("");
     setMenuOpen(false);
 
@@ -909,6 +1111,7 @@ useEffect(() => {
     setShowOccasionsPage(false);
     setShowStoryPage(false);
     setShowContactPage(false);
+    setShowWishlistPage(false);
     setMenuOpen(false);
     setCartOpen(false);
 
@@ -1130,10 +1333,12 @@ if (customerUser && showCustomerDashboard) {
               setShowOccasionsPage(false);
               setShowStoryPage(false);
               setShowContactPage(false);
+              setShowWishlistPage(false);
               setSelectedOccasion("");
               setMenuOpen(false);
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
+            
           >
             Home
           </a>
@@ -1184,6 +1389,19 @@ if (customerUser && showCustomerDashboard) {
             }}
           >
             Contact
+          </a>
+
+          {/* WISHLIST */}
+
+          <a
+            href="#wishlist"
+            onClick={(event) => {
+              event.preventDefault();
+              openWishlistPage();
+            }}
+          >
+            <Heart size={16} />
+           ({wishlist.length})
           </a>
 
         </nav>
@@ -1336,6 +1554,20 @@ if (customerUser && showCustomerDashboard) {
         <StoryPage onExploreFlowers={scrollToProducts} />
       ) : showContactPage ? (
         <ContactPage />
+      ) : showWishlistPage ? (
+        <WishlistPage
+          products={products}
+          wishlist={wishlist}
+          productsLoading={productsLoading}
+          productError={productError}
+          onRemove={(id) =>
+            setWishlist((current) =>
+              current.filter((item) => String(item) !== String(id))
+            )
+          }
+          onAddToCart={addToCart}
+          onSelectProduct={openProductDetails}
+        />
       ) : (
         <main>
 
@@ -1822,6 +2054,7 @@ if (customerUser && showCustomerDashboard) {
                 setShowOccasionsPage(false);
                 setShowStoryPage(false);
                 setShowContactPage(false);
+                setShowWishlistPage(false);
                 setSelectedOccasion("");
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
@@ -1914,9 +2147,10 @@ if (customerUser && showCustomerDashboard) {
           onClick={() => setCartOpen(false)}
         >
           <div
-            className="cart-drawer"
+            className="cart-panels"
             onClick={(event) => event.stopPropagation()}
           >
+          <div className="cart-drawer">
 
             <div className="cart-header">
               <h2>Your flower bag ({cartCount})</h2>
@@ -2021,6 +2255,67 @@ if (customerUser && showCustomerDashboard) {
 
             )}
 
+          </div>
+
+          {/* SAVED WISHLIST BESIDE THE CART */}
+          <aside className="cart-wishlist-panel">
+            <div className="cart-wishlist-header">
+              <div>
+                <span className="eyebrow">SAVED FOR LATER</span>
+                <h2>Wishlist ({wishlist.length})</h2>
+              </div>
+              <Heart size={22} />
+            </div>
+
+            {wishlist.length === 0 ? (
+              <div className="cart-wishlist-empty">
+                <Heart size={30} />
+                <h3>No saved flowers yet</h3>
+                <p>Tap the heart on a flower to keep it here.</p>
+              </div>
+            ) : (
+              <div className="cart-wishlist-items">
+                {products
+                  .filter((product) =>
+                    wishlist.some((id) => String(id) === String(product.id))
+                  )
+                  .map((product) => (
+                    <div className="cart-wishlist-item" key={product.id}>
+                      <img
+                        src={product.image || product.images?.[0] || defaultOccasionImage}
+                        alt={product.name}
+                        onError={(event) => {
+                          event.currentTarget.onerror = null;
+                          event.currentTarget.src = defaultOccasionImage;
+                        }}
+                      />
+                      <div className="cart-wishlist-info">
+                        <h4>{product.name}</h4>
+                        <p>₹{Number(product.price || 0).toLocaleString("en-IN")}</p>
+                        <div className="cart-wishlist-actions">
+                          <button
+                            type="button"
+                            disabled={!product.inStock}
+                            onClick={() => addToCart(product)}
+                          >
+                            {product.inStock ? "Add to bag" : "Out of stock"}
+                          </button>
+                          <button
+                            type="button"
+                            className="cart-wishlist-remove"
+                            onClick={() => toggleWishlist(product.id)}
+                            aria-label={`Remove ${product.name} from wishlist`}
+                            title="Remove from wishlist"
+                          >
+                            <Heart size={17} fill="currentColor" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </aside>
           </div>
         </div>
       )}
