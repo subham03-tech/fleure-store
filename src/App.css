@@ -5408,71 +5408,24 @@ button:hover {
   }
 }
 
-.mobile-wishlist-button {
-  display: none;
-  background: transparent;
-  border: none;
-  color: #344b3b;
-  padding: 8px;
-  cursor: pointer;
-}
-
-@media (max-width: 768px) {
+/* MOBILE WISHLIST ICON — positioned in the existing two-row navbar grid */
+@media (max-width: 700px) {
   .mobile-wishlist-button {
     display: inline-flex;
+    grid-column: 4;
+    grid-row: 1;
     align-items: center;
     justify-content: center;
+    justify-self: center;
+    width: 36px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--green);
   }
 
   .nav-links a[href="#wishlist"] {
-    display: none;
-  }
-
-  .nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-}
-@media (max-width: 768px) {
-  .navbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .mobile-menu {
-    order: 1;
-  }
-
-  .brand {
-    order: 2;
-  }
-
-  .nav-actions {
-    order: 3;
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .mobile-wishlist-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .delivery-location-button {
-    order: 4;
-    display: flex;
-    width: 100%;
-    flex: 0 0 100%;
-    margin: 12px 0 0;
-    box-sizing: border-box;
-  }
-
-  .nav-links a[href="#wishlist"] {
-    display: none;
+    display: none !important;
   }
 }
