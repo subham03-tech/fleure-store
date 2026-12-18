@@ -5445,7 +5445,7 @@ button:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   background: transparent;
   border: none;
   color: #344b3b;
@@ -5456,4 +5456,137 @@ button:hover {
 
 .wishlist-cart-button:hover {
   color: #b76e79;
+}
+.policy-page {
+  min-height: 70vh;
+  padding: 90px 7%;
+  background: #faf8f2;
+  color: #393b2b;
+}
+
+.policy-content {
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.policy-eyebrow {
+  color: #9b805c;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.policy-content h1 {
+  margin: 18px 0;
+  font-family: Georgia, serif;
+  font-size: clamp(36px, 5vw, 54px);
+  font-weight: 400;
+}
+
+.policy-intro {
+  max-width: 650px;
+  color: #777;
+  line-height: 1.8;
+  margin-bottom: 45px;
+}
+
+.policy-section {
+  padding: 25px 0;
+  border-top: 1px solid #e5dfd2;
+}
+
+.policy-section h2 {
+  font-family: Georgia, serif;
+  font-size: 24px;
+  font-weight: 400;
+  margin-bottom: 16px;
+}
+
+.policy-section p {
+  color: #666;
+  line-height: 1.8;
+  margin: 10px 0;
+}
+
+@media (max-width: 600px) {
+  .policy-page {
+    padding: 60px 6%;
+  }
+}
+
+.faq-list {
+  margin: 35px 0;
+  border-top: 1px solid #e5dfd2;
+}
+
+.faq-item {
+  border-bottom: 1px solid #e5dfd2;
+  padding: 22px 0;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  list-style: none;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  color: #393b2b;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: "+";
+  font-family: Arial, sans-serif;
+  font-size: 22px;
+}
+
+.faq-item[open] summary::after {
+  content: "−";
+}
+
+.faq-item p {
+  color: #777;
+  line-height: 1.8;
+  margin: 16px 0 0;
+  max-width: 700px;
+}
+
+/* FIX: Footer link button styling */
+.footer-link {
+  display: block;
+  background: transparent !important;
+  border: none !important;
+  outline: none;
+  box-shadow: none !important;
+  color: #e8e3d6 !important;
+  padding: 5px 0 !important;
+  margin: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.footer-link:hover {
+  background: transparent !important;
+  color: #c9a77b !important;
+  text-decoration: underline;
+}
+
+.footer-link:focus-visible {
+  outline: 1px solid #c9a77b;
+  outline-offset: 4px;
+}
+.newsletter-message {
+  width: 100%;
+  margin-top: 12px;
+  font-size: 14px;
+  color: #e8e3d6;
 }

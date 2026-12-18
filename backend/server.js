@@ -892,6 +892,74 @@ function prepareCustomerData(customer, address, authUser) {
 }
 
 // =====================================
+// NEWSLETTER SUBSCRIPTION
+// =====================================
+
+app.post("/api/newsletter/subscribe", async (req, res) => {
+  try {
+    const email = String(req.body.email || "")
+      .trim()
+      .toLowerCase();
+
+    if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      email.length > 254
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid email address."
+      });
+    }
+
+    // Generate a consistent, non-reversible document ID
+    const emailHash = crypto
+      .createHash("sha256")
+      .update(email)
+      .digest("hex");
+
+    const subscriberRef = db
+      .collection("newsletterSubscribers")
+      .doc(emailHash);
+
+    const result = await db.runTransaction(async (transaction) => {
+      const subscriber = await transaction.get(subscriberRef);
+
+      if (subscriber.exists) {
+        return false;
+      }
+
+      transaction.create(subscriberRef, {
+        email,
+        subscribedAt: FieldValue.serverTimestamp(),
+        status: "active"
+      });
+
+      return true;
+    });
+
+    if (!result) {
+      return res.status(409).json({
+        success: false,
+        message: "You are already subscribed!"
+      });
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: "Thank you! You are now subscribed."
+    });
+
+  } catch (error) {
+    console.error("Newsletter subscription error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to subscribe right now. Please try again."
+    });
+  }
+});
+
+// =====================================
 // HOME ROUTE
 // =====================================
 

@@ -26,6 +26,7 @@ import { findDeliveryArea } from "./deliveryAreas";
 import FlowersPage from "./pages/FlowersPage";
 import ProductDetailsPage from "./components/ProductDetailsPage";
 import Checkout from "./pages/Checkout";
+import { subscribeToNewsletter } from "./newsletterService";
 
 import "./App.css";
 
@@ -565,6 +566,190 @@ function ContactPage() {
   );
 }
 
+function FAQPage() {
+  const faqs = [
+    {
+      question: "How can I place an order?",
+      answer: "Browse our flower collection, select your bouquet, add it to your cart, and complete checkout."
+    },
+    {
+      question: "How can I check delivery availability?",
+      answer: "Enter your six-digit PIN code on our website to check whether delivery is available in your area."
+    },
+    {
+      question: "How long does delivery take?",
+      answer: "Next-day delivery is available in selected locations. Other serviceable locations generally receive orders within 2–5 days."
+    },
+    {
+      question: "Can I cancel my order?",
+      answer: "Cancellation may be possible before your order enters preparation. Once flowers are arranged or dispatched, cancellation may not be possible."
+    },
+    {
+      question: "What if my flowers arrive damaged?",
+      answer: "Contact us within 24 hours of delivery with your order number and clear photographs. We will review your request for a possible replacement or refund."
+    },
+    {
+      question: "Do you accept returns?",
+      answer: "Because flowers are perishable, we generally do not accept returns for change of mind after delivery. This does not affect your applicable consumer rights."
+    },
+    {
+      question: "How will I receive my refund?",
+      answer: "Approved refunds are initiated to the original payment method. Processing time depends on your bank or payment provider."
+    },
+    {
+      question: "How can I contact FLEURÉ?",
+      answer: "You can email us at hello@fleure.com for assistance with your orders or other questions."
+    }
+  ];
+
+  return (
+    <main className="policy-page">
+      <div className="policy-content">
+        <span className="policy-eyebrow">WE ARE HERE TO HELP</span>
+        <h1>Frequently Asked Questions</h1>
+        <p className="policy-intro">
+          Find answers to common questions about ordering,
+          delivery, payments, and caring for your flowers.
+        </p>
+
+        <div className="faq-list">
+          {faqs.map((faq, index) => (
+            <details className="faq-item" key={index}>
+              <summary>{faq.question}</summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+
+        <section className="policy-section">
+          <h2>Still Need Help?</h2>
+          <p>
+            Email us at hello@fleure.com and we will be happy
+            to assist you.
+          </p>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function ReturnsPage() {
+  return (
+    <main className="policy-page">
+      <div className="policy-content">
+        <span className="policy-eyebrow">FLEURÉ CUSTOMER CARE</span>
+
+        <h1>Returns & Refunds</h1>
+
+        <p className="policy-intro">
+          Your happiness matters to us. If something goes wrong
+          with your order, we're here to help.
+        </p>
+
+        <section className="policy-section">
+          <h2>Damaged or Wilted Flowers</h2>
+          <p>
+            Contact us within 24 hours of delivery with your
+            order number and clear photographs. After reviewing
+            your request, we may offer a replacement or refund.
+          </p>
+        </section>
+
+        <section className="policy-section">
+          <h2>Incorrect Orders</h2>
+          <p>
+            If you receive the wrong bouquet or a missing item,
+            contact us within 24 hours. We will review the issue
+            and arrange a suitable replacement or refund.
+          </p>
+        </section>
+
+        <section className="policy-section">
+          <h2>Order Cancellation</h2>
+          <p>
+            Cancellation requests may be accepted before order
+            preparation begins. Once flowers are arranged or
+            dispatched, cancellation may not be possible.
+          </p>
+        </section>
+
+        <section className="policy-section">
+          <h2>Returns</h2>
+          <p>
+            Since flowers are perishable products, we generally
+            do not accept returns for change of mind after delivery.
+            This does not affect your applicable consumer rights.
+          </p>
+        </section>
+
+        <section className="policy-section">
+          <h2>Refund Processing</h2>
+          <p>
+            Approved refunds will be initiated to the original
+            payment method. Processing time depends on your
+            bank or payment provider.
+          </p>
+        </section>
+
+        <section className="policy-section">
+          <h2>Need Help?</h2>
+          <p>
+            Email: hello@fleure.com
+          </p>
+          <p>
+            Please include your order number and photographs
+            where relevant.
+          </p>
+        </section>
+      </div>
+    </main>
+  );
+}
+function DeliveryPage() {
+  return (
+    <main className="policy-page">
+      <div className="policy-content">
+        <span className="policy-eyebrow">FLEURÉ CUSTOMER CARE</span>
+        <h1>Delivery Information</h1>
+        <p className="policy-intro">
+          Every bouquet deserves to arrive fresh and on time.
+          Here's what you need to know about our delivery service.
+        </p>
+
+        <section className="policy-section">
+          <h2>Delivery Timelines</h2>
+          <p>
+            <strong>Next-day delivery:</strong> Available in selected
+            serviceable locations.
+          </p>
+          <p>
+            <strong>Standard delivery:</strong> Orders to other
+            serviceable locations are generally delivered within
+            2–5 days.
+          </p>
+        </section>
+
+        <section className="policy-section">
+          <h2>Check Your Delivery Location</h2>
+          <p>
+            Enter your PIN code on our website to check whether
+            delivery is available in your area and which delivery
+            timeline applies.
+          </p>
+        </section>
+
+        <section className="policy-section">
+          <h2>Need Help?</h2>
+          <p>
+            For delivery-related questions, contact us at
+            hello@fleure.com.
+          </p>
+          <p>Our support hours are Monday–Saturday, 9 AM–7 PM.</p>
+        </section>
+      </div>
+    </main>
+  );
+}
 
 // WISHLIST PAGE
 
@@ -733,6 +918,9 @@ function App() {
   const showStoryPage = currentPath === "/story";
   const showContactPage = currentPath === "/contact";
   const showWishlistPage = currentPath === "/wishlist";
+  const showDeliveryPage = currentPath === "/delivery";
+  const showReturnsPage = currentPath === "/returns";
+  const showFAQPage = currentPath === "/faqs";
   const selectedOccasion = showOccasionsPage
     ? routeParams.get("occasion") || ""
     : "";
@@ -759,6 +947,10 @@ function App() {
 
   const [loginMenuOpen, setLoginMenuOpen] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
+  // news setller
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterLoading, setNewsletterLoading] = useState(false);
+  const [newsletterMessage, setNewsletterMessage] = useState("");
 
   // DELIVERY LOCATION STATES
 
@@ -813,6 +1005,21 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function openDeliveryPage() {
+  navigate("/delivery");
+  setMenuOpen(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function openReturnsPage() {
+  navigate("/returns");
+  setMenuOpen(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function openFAQPage() {
+  navigate("/faqs");
+  setMenuOpen(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   function openWishlistPage() {
     navigate("/wishlist");
     setMenuOpen(false);
@@ -1489,12 +1696,18 @@ if (customerUser && showCustomerDashboard) {
           toggleWishlist={toggleWishlist}
           wishlist={wishlist}
         />
-      ) : showStoryPage ? (
-        <StoryPage onExploreFlowers={scrollToProducts} />
-      ) : showContactPage ? (
-        <ContactPage />
-      ) : showWishlistPage ? (
-        <WishlistPage
+          ) : showStoryPage ? (
+          <StoryPage onExploreFlowers={scrollToProducts} />
+          ) : showContactPage ? (
+            <ContactPage />
+          ) : showDeliveryPage ? (
+            <DeliveryPage />
+          ) : showReturnsPage ? (
+            <ReturnsPage />
+          ) : showFAQPage ? (
+            <FAQPage />
+          ) : showWishlistPage ? (
+            <WishlistPage
           products={products}
           wishlist={wishlist}
           productsLoading={productsLoading}
@@ -1939,23 +2152,44 @@ if (customerUser && showCustomerDashboard) {
             </p>
 
             <form
-              className="newsletter-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                alert("Thank you for joining the FLEURÉ community!");
-                event.target.reset();
-              }}
-            >
-              <input
-                type="email"
-                placeholder="Your email address"
-                required
-              />
+        className="newsletter-form"
+        onSubmit={async (event) => {
+          event.preventDefault();
 
-              <button type="submit">
-                Subscribe <ArrowRight size={16} />
-              </button>
-            </form>
+          setNewsletterLoading(true);
+          setNewsletterMessage("");
+
+          try {
+            await subscribeToNewsletter(newsletterEmail);
+
+            setNewsletterMessage("Thank you! You are now subscribed.");
+            setNewsletterEmail("");
+          } catch (error) {
+            setNewsletterMessage(error.message);
+          } finally {
+            setNewsletterLoading(false);
+          }
+        }}
+      >
+        <input
+          type="email"
+          placeholder="Your email address"
+          value={newsletterEmail}
+          onChange={(event) => setNewsletterEmail(event.target.value)}
+          required
+  />
+
+  <button type="submit" disabled={newsletterLoading}>
+    {newsletterLoading ? "Subscribing..." : "Subscribe"}
+    {!newsletterLoading && <ArrowRight size={16} />}
+  </button>
+
+  {newsletterMessage && (
+    <p className="newsletter-message">
+      {newsletterMessage}
+    </p>
+  )}
+</form>
 
           </section>
 
@@ -2031,18 +2265,18 @@ if (customerUser && showCustomerDashboard) {
               Contact Us
             </button>
 
-            <button
-              type="button"
-              className="footer-link"
-              onClick={openContactPage}
-            >
-              Delivery Information
-            </button>
+           <button
+            type="button"
+            className="footer-link"
+            onClick={openDeliveryPage}
+          >
+            Delivery Information
+          </button>
 
             <button
               type="button"
               className="footer-link"
-              onClick={openContactPage}
+              onClick={openReturnsPage}
             >
               Returns & Refunds
             </button>
@@ -2050,7 +2284,7 @@ if (customerUser && showCustomerDashboard) {
             <button
               type="button"
               className="footer-link"
-              onClick={openContactPage}
+             onClick={openFAQPage}
             >
               FAQs
             </button>
